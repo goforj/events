@@ -4,7 +4,7 @@ go 1.24.0
 
 require (
 	github.com/alicebob/miniredis/v2 v2.40.0
-	github.com/goforj/events/eventscore v0.2.2
+	github.com/goforj/events/eventscore v0.2.3
 	github.com/redis/go-redis/v9 v9.22.0
 )
 
