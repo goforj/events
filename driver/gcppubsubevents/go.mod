@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	cloud.google.com/go/pubsub v1.52.0
-	github.com/goforj/events/eventscore v0.2.3
+	github.com/goforj/events/eventscore v0.2.4
 	google.golang.org/api v0.316.0
 	google.golang.org/grpc v1.85.0
 )
