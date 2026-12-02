@@ -62,21 +62,34 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
 
 	"github.com/goforj/events"
 )
 
+// UserCreated carries the identifier needed by subscribers.
 type UserCreated struct {
 	ID string `json:"id"`
 }
 
+// main publishes one typed event to a local subscriber.
 func main() {
-	bus, _ := events.NewSync()
-	_, _ = bus.Subscribe(func(ctx context.Context, event UserCreated) error {
-		fmt.Println("received", event.ID, ctx != nil)
+	// A sync bus finishes the subscriber before Publish returns.
+	bus, err := events.NewSync()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if _, err := bus.Subscribe(func(_ context.Context, event UserCreated) error {
+		fmt.Println("User created:", event.ID)
+		// Output: User created: 123
 		return nil
-	})
-	_ = bus.Publish(UserCreated{ID: "123"})
+	}); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := bus.Publish(UserCreated{ID: "123"}); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 
