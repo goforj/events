@@ -14,5 +14,5 @@ func main() {
 	// Example: construct a sync bus
 	bus, _ := events.NewSync()
 	fmt.Println(bus.Driver())
-	// Output: sync
+	// sync
 }

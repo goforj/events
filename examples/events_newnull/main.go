@@ -14,5 +14,5 @@ func main() {
 	// Example: construct a null bus
 	bus, _ := events.NewNull()
 	fmt.Println(bus.Driver())
-	// Output: null
+	// null
 }

@@ -18,7 +18,7 @@ import (
 //
 //	record := events.Record{Event: UserCreated{ID: "123"}}
 //	fmt.Printf("%T\n", record.Event)
-//	// Output: main.UserCreated
+//	// main.UserCreated
 type Record struct {
 	Event any
 }
@@ -30,7 +30,7 @@ type Record struct {
 //
 //	fake := events.NewFake()
 //	fmt.Println(fake.Count())
-//	// Output: 0
+//	// 0
 type Fake struct {
 	bus *fakeBus
 }
@@ -42,7 +42,7 @@ type Fake struct {
 //
 //	fake := events.NewFake()
 //	fmt.Println(fake.Count())
-//	// Output: 0
+//	// 0
 func NewFake() *Fake {
 	bus, err := NewSync()
 	if err != nil {
@@ -59,7 +59,7 @@ func NewFake() *Fake {
 //	fake := events.NewFake()
 //	bus := fake.Bus()
 //	fmt.Println(bus.Ready() == nil)
-//	// Output: true
+//	// true
 func (f *Fake) Bus() API {
 	return f.bus
 }
@@ -76,7 +76,7 @@ func (f *Fake) Bus() API {
 //	fake := events.NewFake()
 //	_ = fake.Bus().Publish(UserCreated{ID: "123"})
 //	fmt.Println(len(fake.Records()))
-//	// Output: 1
+//	// 1
 func (f *Fake) Records() []Record {
 	return f.bus.Records()
 }
@@ -94,7 +94,7 @@ func (f *Fake) Records() []Record {
 //	_ = fake.Bus().Publish(UserCreated{ID: "123"})
 //	fake.Reset()
 //	fmt.Println(fake.Count())
-//	// Output: 0
+//	// 0
 func (f *Fake) Reset() {
 	f.bus.Reset()
 }
@@ -111,7 +111,7 @@ func (f *Fake) Reset() {
 //	fake := events.NewFake()
 //	_ = fake.Bus().Publish(UserCreated{ID: "123"})
 //	fmt.Println(fake.Count())
-//	// Output: 1
+//	// 1
 func (f *Fake) Count() int {
 	return len(f.bus.Records())
 }

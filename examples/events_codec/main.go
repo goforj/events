@@ -14,5 +14,5 @@ func main() {
 	// Example: define a custom codec
 	var codec events.Codec
 	fmt.Println(codec == nil)
-	// Output: true
+	// true
 }

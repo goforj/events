@@ -20,5 +20,5 @@ func main() {
 	_ = fake.Bus().Publish(UserCreated{ID: "123"})
 	fake.Reset()
 	fmt.Println(fake.Count())
-	// Output: 0
+	// 0
 }

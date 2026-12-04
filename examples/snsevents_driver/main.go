@@ -14,5 +14,5 @@ func main() {
 	// Example: keep an SNS driver reference
 	var driver *snsevents.Driver
 	fmt.Println(driver == nil)
-	// Output: true
+	// true
 }

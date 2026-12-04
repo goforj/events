@@ -23,5 +23,5 @@ func main() {
 	_ = bus.Publish(UserCreated{ID: "123"})
 	_ = sub.Close()
 	_ = bus.Publish(UserCreated{ID: "456"})
-	// Output: received 123
+	// received 123
 }

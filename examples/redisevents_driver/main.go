@@ -14,5 +14,5 @@ func main() {
 	// Example: keep a Redis driver reference
 	var driver *redisevents.Driver
 	fmt.Println(driver == nil)
-	// Output: true
+	// true
 }

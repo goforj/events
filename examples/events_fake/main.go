@@ -14,5 +14,5 @@ func main() {
 	// Example: keep a fake for assertions in tests
 	fake := events.NewFake()
 	fmt.Println(fake.Count())
-	// Output: 0
+	// 0
 }

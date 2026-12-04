@@ -14,5 +14,5 @@ func main() {
 	// Example: keep an option for later bus construction
 	opt := events.WithCodec(nil)
 	fmt.Println(opt != nil)
-	// Output: true
+	// true
 }

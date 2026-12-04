@@ -26,7 +26,7 @@ const (
 //
 //	var driver *redisevents.Driver
 //	fmt.Println(driver == nil)
-//	// Output: true
+//	// true
 type Driver struct {
 	client        *redis.Client
 	enableHeaders bool
@@ -122,7 +122,7 @@ func (d *Driver) Driver() eventscore.Driver {
 //
 //	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
 //	fmt.Println(driver.Ready(context.Background()) == nil)
-//	// Output: true
+//	// true
 func (d *Driver) Ready(ctx context.Context) error {
 	ctx = normalizeContext(ctx)
 	return d.client.Ping(ctx).Err()
@@ -159,7 +159,7 @@ func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) err
 //		return nil
 //	})
 //	fmt.Println(sub != nil)
-//	// Output: true
+//	// true
 func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	ctx = normalizeContext(ctx)
 	if err := ctx.Err(); err != nil {

@@ -24,5 +24,5 @@ func main() {
 	})
 	defer sub.Close()
 	_ = bus.Publish(UserCreated{ID: "123"})
-	// Output: 123
+	// 123
 }

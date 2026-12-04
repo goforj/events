@@ -7,7 +7,7 @@ package events
 //
 //	opt := events.WithCodec(nil)
 //	fmt.Println(opt != nil)
-//	// Output: true
+//	// true
 type Option func(*options)
 
 type options struct {
@@ -31,7 +31,7 @@ func (o *options) apply(opts []Option) {
 //
 //	bus, _ := events.NewSync(events.WithCodec(nil))
 //	fmt.Println(bus.Driver())
-//	// Output: sync
+//	// sync
 func WithCodec(codec Codec) Option {
 	return func(o *options) {
 		if codec != nil {

@@ -27,7 +27,7 @@ var nextSubscriptionID atomic.Uint64
 //
 //	var driver *gcppubsubevents.Driver
 //	fmt.Println(driver == nil)
-//	// Output: true
+//	// true
 type Driver struct {
 	projectID  string
 	client     *gpubsub.Client

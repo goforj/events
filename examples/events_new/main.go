@@ -14,5 +14,5 @@ func main() {
 	// Example: construct a bus from config
 	bus, _ := events.New(events.Config{Driver: "sync"})
 	fmt.Println(bus.Driver())
-	// Output: sync
+	// sync
 }

@@ -14,5 +14,5 @@ func main() {
 	// Example: keep a Kafka driver reference
 	var driver *kafkaevents.Driver
 	fmt.Println(driver == nil)
-	// Output: true
+	// true
 }

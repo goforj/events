@@ -14,5 +14,5 @@ func main() {
 	// Example: inspect the active backend
 	bus, _ := events.NewSync()
 	fmt.Println(bus.Driver())
-	// Output: sync
+	// sync
 }

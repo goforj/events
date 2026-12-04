@@ -57,7 +57,7 @@ type sqsAPI interface {
 //
 //	var driver *snsevents.Driver
 //	fmt.Println(driver == nil)
-//	// Output: true
+//	// true
 type Driver struct {
 	snsClient snsAPI
 	sqsClient sqsAPI

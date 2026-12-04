@@ -21,5 +21,5 @@ func main() {
 		return nil
 	})
 	fmt.Println(sub != nil)
-	// Output: true
+	// true
 }

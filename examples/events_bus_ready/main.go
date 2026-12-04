@@ -14,5 +14,5 @@ func main() {
 	// Example: check readiness
 	bus, _ := events.NewSync()
 	fmt.Println(bus.Ready() == nil)
-	// Output: true
+	// true
 }

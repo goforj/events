@@ -14,5 +14,5 @@ func main() {
 	// Example: keep a NATS driver reference
 	var driver *natsevents.Driver
 	fmt.Println(driver == nil)
-	// Output: true
+	// true
 }

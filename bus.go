@@ -54,7 +54,7 @@ type transportSetup struct {
 //
 //	bus, _ := events.New(events.Config{Driver: "sync"})
 //	fmt.Println(bus.Driver())
-//	// Output: sync
+//	// sync
 func New(cfg Config, opts ...Option) (*Bus, error) {
 	options := options{codec: cfg.Codec}
 	options.apply(opts)
@@ -95,7 +95,7 @@ func New(cfg Config, opts ...Option) (*Bus, error) {
 //
 //	bus, _ := events.NewSync()
 //	fmt.Println(bus.Driver())
-//	// Output: sync
+//	// sync
 func NewSync(opts ...Option) (*Bus, error) {
 	return New(Config{Driver: eventscore.DriverSync}, opts...)
 }
@@ -107,7 +107,7 @@ func NewSync(opts ...Option) (*Bus, error) {
 //
 //	bus, _ := events.NewNull()
 //	fmt.Println(bus.Driver())
-//	// Output: null
+//	// null
 func NewNull(opts ...Option) (*Bus, error) {
 	return New(Config{Driver: eventscore.DriverNull}, opts...)
 }
@@ -127,7 +127,7 @@ func (b *Bus) WithContext(ctx context.Context) API {
 //
 //	bus, _ := events.NewSync()
 //	fmt.Println(bus.Driver())
-//	// Output: sync
+//	// sync
 func (b *Bus) Driver() eventscore.Driver {
 	return b.driver
 }
@@ -147,7 +147,7 @@ func (b *Bus) context() context.Context {
 //
 //	bus, _ := events.NewSync()
 //	fmt.Println(bus.Ready() == nil)
-//	// Output: true
+//	// true
 func (b *Bus) Ready() error {
 	return b.ready(b.context())
 }
@@ -174,7 +174,7 @@ func (b *Bus) ready(ctx context.Context) error {
 //		fmt.Println(event.ID)
 //	})
 //	_ = bus.Publish(UserCreated{ID: "123"})
-//	// Output: 123
+//	// 123
 func (b *Bus) Publish(event any) error {
 	return b.publish(b.context(), event)
 }
@@ -264,7 +264,7 @@ func (b *Bus) dispatchHandlers(ctx context.Context, msg eventscore.Message, hand
 //	})
 //	defer sub.Close()
 //	_ = bus.Publish(UserCreated{ID: "123"})
-//	// Output: 123
+//	// 123
 func (b *Bus) Subscribe(handler any) (Subscription, error) {
 	return b.subscribe(b.context(), handler)
 }

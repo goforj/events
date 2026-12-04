@@ -9,7 +9,7 @@ import "encoding/json"
 //
 //	var codec events.Codec
 //	fmt.Println(codec == nil)
-//	// Output: true
+//	// true
 type Codec interface {
 	// Marshal encodes one event value for transport.
 	Marshal(v any) ([]byte, error)

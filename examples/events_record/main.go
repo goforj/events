@@ -18,5 +18,5 @@ func main() {
 
 	record := events.Record{Event: UserCreated{ID: "123"}}
 	fmt.Printf("%T\n", record.Event)
-	// Output: main.UserCreated
+	// main.UserCreated
 }

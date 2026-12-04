@@ -15,5 +15,5 @@ func main() {
 	fake := events.NewFake()
 	bus := fake.Bus()
 	fmt.Println(bus.Ready() == nil)
-	// Output: true
+	// true
 }

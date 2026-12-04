@@ -14,7 +14,7 @@ import (
 //	api, _ := events.NewSync()
 //	var bus events.API = api
 //	fmt.Println(bus.Driver())
-//	// Output: sync
+//	// sync
 type API interface {
 	// WithContext returns a derived bus handle bound to ctx for subsequent operations.
 	// @group Core
@@ -27,7 +27,7 @@ type API interface {
 	//	api, _ := events.NewSync()
 	//	var bus events.API = api
 	//	fmt.Println(bus.Driver())
-	//	// Output: sync
+	//	// sync
 	Driver() eventscore.Driver
 	// Ready performs a background-context readiness check.
 	// @group Core
@@ -37,7 +37,7 @@ type API interface {
 	//	api, _ := events.NewSync()
 	//	var bus events.API = api
 	//	fmt.Println(bus.Ready() == nil)
-	//	// Output: true
+	//	// true
 	Ready() error
 	// Publish dispatches an event with the background context.
 	// @group Core
@@ -54,7 +54,7 @@ type API interface {
 	//		fmt.Println(event.ID)
 	//	})
 	//	_ = bus.Publish(UserCreated{ID: "123"})
-	//	// Output: 123
+	//	// 123
 	Publish(event any) error
 	// Subscribe registers a typed handler using the background context.
 	// @group Core
@@ -92,5 +92,5 @@ type API interface {
 //	_ = bus.Publish(UserCreated{ID: "123"})
 //	_ = sub.Close()
 //	_ = bus.Publish(UserCreated{ID: "456"})
-//	// Output: received 123
+//	// received 123
 type Subscription = eventscore.Subscription

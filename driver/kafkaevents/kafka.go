@@ -21,7 +21,7 @@ import (
 //
 //	var driver *kafkaevents.Driver
 //	fmt.Println(driver == nil)
-//	// Output: true
+//	// true
 type Driver struct {
 	brokers []string
 	dialer  *kafka.Dialer

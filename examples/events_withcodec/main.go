@@ -14,5 +14,5 @@ func main() {
 	// Example: construct a bus with a custom codec
 	bus, _ := events.NewSync(events.WithCodec(nil))
 	fmt.Println(bus.Driver())
-	// Output: sync
+	// sync
 }

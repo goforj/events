@@ -14,5 +14,5 @@ func main() {
 	// Example: keep a Google Pub/Sub driver reference
 	var driver *gcppubsubevents.Driver
 	fmt.Println(driver == nil)
-	// Output: true
+	// true
 }

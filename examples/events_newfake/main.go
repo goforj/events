@@ -14,5 +14,5 @@ func main() {
 	// Example: construct a recording fake
 	fake := events.NewFake()
 	fmt.Println(fake.Count())
-	// Output: 0
+	// 0
 }

@@ -19,5 +19,5 @@ func main() {
 	fake := events.NewFake()
 	_ = fake.Bus().Publish(UserCreated{ID: "123"})
 	fmt.Println(len(fake.Records()))
-	// Output: 1
+	// 1
 }

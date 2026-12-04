@@ -17,7 +17,7 @@ import (
 //
 //	var driver *natsevents.Driver
 //	fmt.Println(driver == nil)
-//	// Output: true
+//	// true
 type Driver struct {
 	conn *nats.Conn
 }

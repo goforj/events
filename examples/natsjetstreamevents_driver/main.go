@@ -14,5 +14,5 @@ func main() {
 	// Example: keep a NATS JetStream driver reference
 	var driver *natsjetstreamevents.Driver
 	fmt.Println(driver == nil)
-	// Output: true
+	// true
 }

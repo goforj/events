@@ -21,5 +21,5 @@ func main() {
 		fmt.Println(event.ID)
 	})
 	_ = bus.Publish(UserCreated{ID: "123"})
-	// Output: 123
+	// 123
 }

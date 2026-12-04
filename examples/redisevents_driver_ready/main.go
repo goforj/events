@@ -15,5 +15,5 @@ func main() {
 	// Example: check Redis connectivity
 	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
 	fmt.Println(driver.Ready(context.Background()) == nil)
-	// Output: true
+	// true
 }
