@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/events"
 )
@@ -17,7 +18,7 @@ func main() {
 	}
 
 	fake := events.NewFake()
-	_ = fake.Bus().Publish(UserCreated{ID: "123"})
+	_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 	fmt.Println(fake.Count())
 	// 1
 }

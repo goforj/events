@@ -8,13 +8,13 @@ import (
 // TestNewFakeReadySubscribeReset verifies fake delivery, readiness, and state reset.
 func TestNewFakeReadySubscribeReset(t *testing.T) {
 	fake := NewFake()
-	if err := fake.Bus().Ready(); err != nil {
+	if err := fake.Bus().Ready(context.Background()); err != nil {
 		t.Fatalf("Ready returned error: %v", err)
 	}
-	if err := fake.Bus().WithContext(context.Background()).Ready(); err != nil {
+	if err := fake.Bus().Ready(context.Background()); err != nil {
 		t.Fatalf("WithContext(...).Ready returned error: %v", err)
 	}
-	sub, err := fake.Bus().Subscribe(func(userCreated) {})
+	sub, err := fake.Bus().Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
@@ -33,7 +33,7 @@ func TestNewFakeSubscribeContextAndDriver(t *testing.T) {
 	if got := fake.Bus().Driver(); got != fake.bus.Driver() {
 		t.Fatalf("Driver = %q, want %q", got, fake.bus.Driver())
 	}
-	sub, err := fake.Bus().WithContext(context.Background()).Subscribe(func(userCreated) {})
+	sub, err := fake.Bus().Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("WithContext(...).Subscribe returned error: %v", err)
 	}

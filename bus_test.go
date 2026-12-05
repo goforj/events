@@ -24,22 +24,15 @@ func TestNewDefaultsToSyncDriver(t *testing.T) {
 	}
 }
 
-// TestWithContextSharesConcurrentBusState verifies facades keep context local while sharing one synchronization domain.
-func TestWithContextSharesConcurrentBusState(t *testing.T) {
+// TestBusConcurrentPublishAndSubscribe verifies a shared bus supports concurrent delivery and registration.
+func TestBusConcurrentPublishAndSubscribe(t *testing.T) {
 	bus, err := NewSync()
 	if err != nil {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
-	derived, ok := bus.WithContext(context.Background()).(*Bus)
-	if !ok {
-		t.Fatalf("WithContext returned %T, want *Bus", bus.WithContext(context.Background()))
-	}
-	if derived.busState != bus.busState {
-		t.Fatal("WithContext did not preserve shared bus state")
-	}
 
 	var deliveries atomic.Int64
-	permanent, err := bus.Subscribe(func(userCreated) {
+	permanent, err := bus.Subscribe(context.Background(), func(userCreated) {
 		deliveries.Add(1)
 	})
 	if err != nil {
@@ -50,16 +43,12 @@ func TestWithContextSharesConcurrentBusState(t *testing.T) {
 	const publishers = 4
 	const publishesPerWorker = 200
 	var wg sync.WaitGroup
-	for worker := range publishers {
+	for range publishers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			var publisher API = bus
-			if worker%2 == 1 {
-				publisher = derived
-			}
 			for range publishesPerWorker {
-				if err := publisher.Publish(userCreated{}); err != nil {
+				if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 					t.Errorf("Publish returned error: %v", err)
 					return
 				}
@@ -69,12 +58,8 @@ func TestWithContextSharesConcurrentBusState(t *testing.T) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for i := range publishesPerWorker {
-			var registrar API = bus
-			if i%2 == 1 {
-				registrar = derived
-			}
-			sub, subscribeErr := registrar.Subscribe(func(userCreated) {})
+		for range publishesPerWorker {
+			sub, subscribeErr := bus.Subscribe(context.Background(), func(userCreated) {})
 			if subscribeErr != nil {
 				t.Errorf("Subscribe returned error: %v", subscribeErr)
 				return
@@ -144,10 +129,10 @@ func TestReadyUsesBackgroundContext(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
-	if err := bus.Ready(); err != nil {
+	if err := bus.Ready(context.Background()); err != nil {
 		t.Fatalf("Ready returned error: %v", err)
 	}
-	if err := bus.WithContext(nil).Ready(); err != nil {
-		t.Fatalf("WithContext(nil).Ready returned error: %v", err)
+	if err := bus.Ready(nil); err != nil {
+		t.Fatalf("Ready(nil) returned error: %v", err)
 	}
 }

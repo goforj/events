@@ -1,5 +1,7 @@
 package events
 
+import "context"
+
 import "testing"
 
 // BenchmarkPublishNoSubscribers measures synchronous publish overhead without handler dispatch.
@@ -11,7 +13,7 @@ func BenchmarkPublishNoSubscribers(b *testing.B) {
 	event := userCreated{}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if err := bus.Publish(event); err != nil {
+		if err := bus.Publish(context.Background(), event); err != nil {
 			b.Fatalf("Publish returned error: %v", err)
 		}
 	}
@@ -23,14 +25,14 @@ func BenchmarkPublishOneSubscriber(b *testing.B) {
 	if err != nil {
 		b.Fatalf("NewSync returned error: %v", err)
 	}
-	_, err = bus.Subscribe(func(userCreated) {})
+	_, err = bus.Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		b.Fatalf("Subscribe returned error: %v", err)
 	}
 	event := userCreated{}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if err := bus.Publish(event); err != nil {
+		if err := bus.Publish(context.Background(), event); err != nil {
 			b.Fatalf("Publish returned error: %v", err)
 		}
 	}
@@ -43,7 +45,7 @@ func BenchmarkSyncPublishRoundTrip(b *testing.B) {
 		b.Fatalf("NewSync returned error: %v", err)
 	}
 	delivered := make(chan struct{}, 1)
-	_, err = bus.Subscribe(func(userCreated) {
+	_, err = bus.Subscribe(context.Background(), func(userCreated) {
 		select {
 		case delivered <- struct{}{}:
 		default:
@@ -55,7 +57,7 @@ func BenchmarkSyncPublishRoundTrip(b *testing.B) {
 	event := userCreated{}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if err := bus.Publish(event); err != nil {
+		if err := bus.Publish(context.Background(), event); err != nil {
 			b.Fatalf("Publish returned error: %v", err)
 		}
 		select {
@@ -73,7 +75,7 @@ func BenchmarkPublishMultipleSubscribers(b *testing.B) {
 		b.Fatalf("NewSync returned error: %v", err)
 	}
 	for i := 0; i < 4; i++ {
-		_, err = bus.Subscribe(func(userCreated) {})
+		_, err = bus.Subscribe(context.Background(), func(userCreated) {})
 		if err != nil {
 			b.Fatalf("Subscribe returned error: %v", err)
 		}
@@ -81,7 +83,7 @@ func BenchmarkPublishMultipleSubscribers(b *testing.B) {
 	event := userCreated{}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if err := bus.Publish(event); err != nil {
+		if err := bus.Publish(context.Background(), event); err != nil {
 			b.Fatalf("Publish returned error: %v", err)
 		}
 	}

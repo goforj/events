@@ -99,7 +99,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 
 		done := make(chan publishDriverEvent, 1)
-		sub, err := bus.Subscribe(func(event publishDriverEvent) {
+		sub, err := bus.Subscribe(context.Background(), func(event publishDriverEvent) {
 			done <- event
 		})
 		if err != nil {
@@ -107,8 +107,8 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 		t.Cleanup(func() { _ = sub.Close() })
 
-		if err := bus.WithContext(ctx).Publish(publishDriverEvent{ID: "123"}); err != nil {
-			t.Fatalf("WithContext(...).Publish returned error: %v", err)
+		if err := bus.Publish(ctx, publishDriverEvent{ID: "123"}); err != nil {
+			t.Fatalf("Publish returned error: %v", err)
 		}
 
 		select {
@@ -154,7 +154,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 		receiver := context.WithValue(ctx, propagationContextKey("receiver"), "retained")
 		done := make(chan error, 1)
-		sub, err := bus.WithContext(receiver).Subscribe(func(delivery context.Context, event propagatedDriverEvent) error {
+		sub, err := bus.Subscribe(receiver, func(delivery context.Context, event propagatedDriverEvent) error {
 			var result error
 			if (event.ID != "exact" && event.ID != "omitted") ||
 				(event.ID == "exact" && delivery.Value(propagationContextKey("trace")) != "producer") ||
@@ -184,7 +184,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 				id = "omitted"
 			}
 			publication := context.WithValue(producer, propagationContextKey("headers"), headers)
-			if err := bus.WithContext(publication).Publish(propagatedDriverEvent{ID: id}); err != nil {
+			if err := bus.Publish(publication, propagatedDriverEvent{ID: id}); err != nil {
 				t.Fatal(err)
 			}
 			select {
@@ -210,7 +210,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 
 		delivered := make(chan struct{}, 1)
-		sub, err := bus.Subscribe(func(unsubscribeDriverEvent) {
+		sub, err := bus.Subscribe(context.Background(), func(unsubscribeDriverEvent) {
 			delivered <- struct{}{}
 		})
 		if err != nil {
@@ -220,8 +220,8 @@ func RunDriverContract(t *testing.T, factory Factory) {
 			t.Fatalf("Close returned error: %v", err)
 		}
 
-		if err := bus.WithContext(ctx).Publish(unsubscribeDriverEvent{ID: "456"}); err != nil {
-			t.Fatalf("WithContext(...).Publish returned error: %v", err)
+		if err := bus.Publish(ctx, unsubscribeDriverEvent{ID: "456"}); err != nil {
+			t.Fatalf("Publish returned error: %v", err)
 		}
 
 		select {
@@ -244,7 +244,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		firstDone := make(chan fanoutDriverEvent, 1)
 		secondDone := make(chan fanoutDriverEvent, 1)
 
-		firstSub, err := bus.Subscribe(func(event fanoutDriverEvent) {
+		firstSub, err := bus.Subscribe(context.Background(), func(event fanoutDriverEvent) {
 			firstDone <- event
 		})
 		if err != nil {
@@ -252,7 +252,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 		t.Cleanup(func() { _ = firstSub.Close() })
 
-		secondSub, err := bus.Subscribe(func(event fanoutDriverEvent) {
+		secondSub, err := bus.Subscribe(context.Background(), func(event fanoutDriverEvent) {
 			secondDone <- event
 		})
 		if err != nil {
@@ -260,8 +260,8 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 		t.Cleanup(func() { _ = secondSub.Close() })
 
-		if err := bus.WithContext(ctx).Publish(fanoutDriverEvent{ID: "fanout"}); err != nil {
-			t.Fatalf("WithContext(...).Publish returned error: %v", err)
+		if err := bus.Publish(ctx, fanoutDriverEvent{ID: "fanout"}); err != nil {
+			t.Fatalf("Publish returned error: %v", err)
 		}
 
 		for name, done := range map[string]chan fanoutDriverEvent{
@@ -290,7 +290,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 
 		done := make(chan overrideDriverEvent, 1)
-		sub, err := bus.Subscribe(func(event overrideDriverEvent) {
+		sub, err := bus.Subscribe(context.Background(), func(event overrideDriverEvent) {
 			done <- event
 		})
 		if err != nil {
@@ -298,8 +298,8 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		}
 		t.Cleanup(func() { _ = sub.Close() })
 
-		if err := bus.WithContext(ctx).Publish(overrideDriverEvent{ID: "override"}); err != nil {
-			t.Fatalf("WithContext(...).Publish returned error: %v", err)
+		if err := bus.Publish(ctx, overrideDriverEvent{ID: "override"}); err != nil {
+			t.Fatalf("Publish returned error: %v", err)
 		}
 
 		select {
@@ -327,7 +327,7 @@ func RunDriverContract(t *testing.T, factory Factory) {
 		subscribeCtx := context.WithValue(ctx, key, "preserved")
 
 		done := make(chan string, 1)
-		sub, err := bus.WithContext(subscribeCtx).Subscribe(func(msgCtx context.Context, event deliveryContextDriverEvent) error {
+		sub, err := bus.Subscribe(subscribeCtx, func(msgCtx context.Context, event deliveryContextDriverEvent) error {
 			if event.ID != "ctx" {
 				t.Fatalf("event ID = %q, want %q", event.ID, "ctx")
 			}
@@ -336,11 +336,11 @@ func RunDriverContract(t *testing.T, factory Factory) {
 			return nil
 		})
 		if err != nil {
-			t.Fatalf("WithContext(...).Subscribe returned error: %v", err)
+			t.Fatalf("Subscribe returned error: %v", err)
 		}
 		t.Cleanup(func() { _ = sub.Close() })
 
-		if err := bus.Publish(deliveryContextDriverEvent{ID: "ctx"}); err != nil {
+		if err := bus.Publish(context.Background(), deliveryContextDriverEvent{ID: "ctx"}); err != nil {
 			t.Fatalf("Publish returned error: %v", err)
 		}
 

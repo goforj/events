@@ -37,7 +37,7 @@ func TestPublishDecodesMultiplePointerLevels(t *testing.T) {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
 	called := false
-	_, err = bus.Subscribe(func(event **userCreated) {
+	_, err = bus.Subscribe(context.Background(), func(event **userCreated) {
 		if event == nil || *event == nil {
 			t.Fatal("expected both pointer levels to be populated")
 		}
@@ -46,7 +46,7 @@ func TestPublishDecodesMultiplePointerLevels(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); err != nil {
+	if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 		t.Fatalf("Publish returned error: %v", err)
 	}
 	if !called {
@@ -65,12 +65,12 @@ func TestPublishSupportsConcreteValueErrorReturn(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
-	_, err = bus.Subscribe(func(userCreated) valueHandlerError { return valueHandlerError{} })
+	_, err = bus.Subscribe(context.Background(), func(userCreated) valueHandlerError { return valueHandlerError{} })
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
 	var got valueHandlerError
-	if err := bus.Publish(userCreated{}); !errors.As(err, &got) {
+	if err := bus.Publish(context.Background(), userCreated{}); !errors.As(err, &got) {
 		t.Fatalf("Publish error = %v, want valueHandlerError", err)
 	}
 }
@@ -82,7 +82,7 @@ func TestPublishDispatchesSyncHandler(t *testing.T) {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
 	called := false
-	_, err = bus.Subscribe(func(ctx context.Context, event userCreated) error {
+	_, err = bus.Subscribe(context.Background(), func(ctx context.Context, event userCreated) error {
 		if ctx == nil {
 			t.Fatal("expected non-nil context")
 		}
@@ -92,7 +92,7 @@ func TestPublishDispatchesSyncHandler(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); err != nil {
+	if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 		t.Fatalf("Publish returned error: %v", err)
 	}
 	if !called {
@@ -107,11 +107,11 @@ func TestPublishReturnsFirstHandlerError(t *testing.T) {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
 	want := errors.New("boom")
-	_, err = bus.Subscribe(func(userCreated) error { return want })
+	_, err = bus.Subscribe(context.Background(), func(userCreated) error { return want })
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); !errors.Is(err, want) {
+	if err := bus.Publish(context.Background(), userCreated{}); !errors.Is(err, want) {
 		t.Fatalf("Publish error = %v, want %v", err, want)
 	}
 }
@@ -123,15 +123,15 @@ func TestPublishInvokesHandlersInRegistrationOrder(t *testing.T) {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
 	var order []int
-	_, err = bus.Subscribe(func(userCreated) { order = append(order, 1) })
+	_, err = bus.Subscribe(context.Background(), func(userCreated) { order = append(order, 1) })
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	_, err = bus.Subscribe(func(userCreated) { order = append(order, 2) })
+	_, err = bus.Subscribe(context.Background(), func(userCreated) { order = append(order, 2) })
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); err != nil {
+	if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 		t.Fatalf("Publish returned error: %v", err)
 	}
 	if len(order) != 2 || order[0] != 1 || order[1] != 2 {
@@ -145,11 +145,11 @@ func TestNullBusNoOps(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewNull returned error: %v", err)
 	}
-	sub, err := bus.Subscribe(func(userCreated) {})
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); err != nil {
+	if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 		t.Fatalf("Publish returned error: %v", err)
 	}
 	if err := sub.Close(); err != nil {
@@ -174,7 +174,7 @@ func TestPublishReturnsCodecMarshalError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); !errors.Is(err, want) {
+	if err := bus.Publish(context.Background(), userCreated{}); !errors.Is(err, want) {
 		t.Fatalf("Publish error = %v, want %v", err, want)
 	}
 }
@@ -199,11 +199,11 @@ func TestPublishReturnsCodecUnmarshalError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
-	_, err = bus.Subscribe(func(event decodeMismatch) {})
+	_, err = bus.Subscribe(context.Background(), func(event decodeMismatch) {})
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(decodeMismatchBad{Count: "bad"}); err == nil {
+	if err := bus.Publish(context.Background(), decodeMismatchBad{Count: "bad"}); err == nil {
 		t.Fatal("expected unmarshal error")
 	}
 }
@@ -215,14 +215,14 @@ func TestSubscriptionCloseStopsDelivery(t *testing.T) {
 		t.Fatalf("NewSync returned error: %v", err)
 	}
 	calls := 0
-	sub, err := bus.Subscribe(func(userCreated) { calls++ })
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) { calls++ })
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
 	if err := sub.Close(); err != nil {
 		t.Fatalf("Close returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); err != nil {
+	if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 		t.Fatalf("Publish returned error: %v", err)
 	}
 	if calls != 0 {

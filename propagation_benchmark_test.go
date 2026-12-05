@@ -56,13 +56,12 @@ func BenchmarkContextPropagationPublish(b *testing.B) {
 					ctx = context.WithValue(ctx, benchmarkPropagationKey("publisher"), identity)
 					wantIdentity = identity
 				}
-				handle := bus.WithContext(ctx)
 				event := benchmarkPropagationEvent{OrderID: "order-42", AccountID: "account-7", Total: 12900}
 				calls := 0
 				var received benchmarkPropagationEvent
 				var receivedIdentity string
 				for range subscribers {
-					subscription, err := bus.Subscribe(func(ctx context.Context, value benchmarkPropagationEvent) {
+					subscription, err := bus.Subscribe(context.Background(), func(ctx context.Context, value benchmarkPropagationEvent) {
 						calls++
 						received = value
 						receivedIdentity, _ = ctx.Value(benchmarkPropagationKey("receiver")).(string)
@@ -76,7 +75,7 @@ func BenchmarkContextPropagationPublish(b *testing.B) {
 						}
 					})
 				}
-				if err := handle.Publish(event); err != nil {
+				if err := bus.Publish(ctx, event); err != nil {
 					b.Fatal(err)
 				}
 				if calls != subscribers || subscribers > 0 && (received != event || receivedIdentity != wantIdentity) {
@@ -86,7 +85,7 @@ func BenchmarkContextPropagationPublish(b *testing.B) {
 				b.ReportAllocs()
 				b.ResetTimer()
 				for range b.N {
-					if err := handle.Publish(event); err != nil {
+					if err := bus.Publish(ctx, event); err != nil {
 						b.Fatal(err)
 					}
 				}

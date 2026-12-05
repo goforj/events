@@ -22,7 +22,7 @@ func TestFakeBusDriverAndSubscribeContext(t *testing.T) {
 	if got := fake.Bus().Driver(); got != eventscore.DriverSync {
 		t.Fatalf("Driver() = %q, want %q", got, eventscore.DriverSync)
 	}
-	sub, err := fake.Bus().WithContext(context.Background()).Subscribe(func(fakeEvent) {})
+	sub, err := fake.Bus().Subscribe(context.Background(), func(fakeEvent) {})
 	if err != nil {
 		t.Fatalf("WithContext(...).Subscribe returned error: %v", err)
 	}
@@ -34,13 +34,13 @@ func TestFakeBusDriverAndSubscribeContext(t *testing.T) {
 // TestFakeBusReadyAndSubscribe verifies readiness and synchronous handler delivery.
 func TestFakeBusReadyAndSubscribe(t *testing.T) {
 	fake := New()
-	if err := fake.Bus().Ready(); err != nil {
+	if err := fake.Bus().Ready(context.Background()); err != nil {
 		t.Fatalf("Ready returned error: %v", err)
 	}
-	if err := fake.Bus().WithContext(context.Background()).Ready(); err != nil {
+	if err := fake.Bus().Ready(context.Background()); err != nil {
 		t.Fatalf("WithContext(...).Ready returned error: %v", err)
 	}
-	sub, err := fake.Bus().Subscribe(func(fakeEvent) {})
+	sub, err := fake.Bus().Subscribe(context.Background(), func(fakeEvent) {})
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
@@ -52,7 +52,7 @@ func TestFakeBusReadyAndSubscribe(t *testing.T) {
 // TestFakeBusPublishContextAndRecords verifies context publishes are both delivered and recorded.
 func TestFakeBusPublishContextAndRecords(t *testing.T) {
 	fake := New()
-	if err := fake.Bus().WithContext(context.Background()).Publish(fakeEvent{}); err != nil {
+	if err := fake.Bus().Publish(context.Background(), fakeEvent{}); err != nil {
 		t.Fatalf("WithContext(...).Publish returned error: %v", err)
 	}
 	records := fake.Records()

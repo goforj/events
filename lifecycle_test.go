@@ -94,7 +94,7 @@ func TestTransportSubscribeRejectsTypedNilSubscription(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New returned error: %v", err)
 	}
-	if _, err := bus.Subscribe(func(userCreated) {}); !errors.Is(err, ErrNilSubscription) {
+	if _, err := bus.Subscribe(context.Background(), func(userCreated) {}); !errors.Is(err, ErrNilSubscription) {
 		t.Fatalf("Subscribe error = %v, want %v", err, ErrNilSubscription)
 	}
 	bus.mu.RLock()
@@ -156,7 +156,7 @@ func TestConcurrentTransportSubscribeSharesOneSetup(t *testing.T) {
 	results := make(chan result, 2)
 	for range 2 {
 		go func() {
-			sub, subscribeErr := bus.Subscribe(func(userCreated) {})
+			sub, subscribeErr := bus.Subscribe(context.Background(), func(userCreated) {})
 			results <- result{sub: sub, err: subscribeErr}
 		}()
 	}
@@ -209,7 +209,7 @@ func TestConcurrentTransportSubscribeFailureRollsBackEveryJoiner(t *testing.T) {
 	results := make(chan error, 2)
 	for range 2 {
 		go func() {
-			_, subscribeErr := bus.Subscribe(func(userCreated) {})
+			_, subscribeErr := bus.Subscribe(context.Background(), func(userCreated) {})
 			results <- subscribeErr
 		}()
 	}
@@ -239,7 +239,7 @@ func TestConcurrentTransportSubscribeFailureRollsBackEveryJoiner(t *testing.T) {
 	transport.subscribeStart = nil
 	transport.subscribeGate = nil
 	transport.mu.Unlock()
-	sub, err := bus.Subscribe(func(userCreated) {})
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("Subscribe after failed setup returned error: %v", err)
 	}
@@ -264,7 +264,7 @@ func TestWaitingTransportSubscribeReturnsExactContextError(t *testing.T) {
 		err error
 	}, 1)
 	go func() {
-		sub, subscribeErr := bus.Subscribe(func(userCreated) {})
+		sub, subscribeErr := bus.Subscribe(context.Background(), func(userCreated) {})
 		ownerResult <- struct {
 			sub Subscription
 			err error
@@ -275,7 +275,7 @@ func TestWaitingTransportSubscribeReturnsExactContextError(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	waiterResult := make(chan error, 1)
 	go func() {
-		_, subscribeErr := bus.WithContext(ctx).Subscribe(func(userCreated) {})
+		_, subscribeErr := bus.Subscribe(ctx, func(userCreated) {})
 		waiterResult <- subscribeErr
 	}()
 	waitForCondition(t, func() bool {
@@ -306,13 +306,13 @@ func TestImmediateTransportSubscribeFailureAllowsRetry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New returned error: %v", err)
 	}
-	if _, err := bus.Subscribe(func(userCreated) {}); !errors.Is(err, want) {
+	if _, err := bus.Subscribe(context.Background(), func(userCreated) {}); !errors.Is(err, want) {
 		t.Fatalf("Subscribe error = %v, want %v", err, want)
 	}
 	transport.mu.Lock()
 	transport.subscribeErr = nil
 	transport.mu.Unlock()
-	sub, err := bus.Subscribe(func(userCreated) {})
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("Subscribe retry returned error: %v", err)
 	}
@@ -332,10 +332,10 @@ func TestSubscriptionCloseAllowsCallbackReentrancy(t *testing.T) {
 	handlerStarted := make(chan struct{})
 	allowReentry := make(chan struct{})
 	handlerDone := make(chan error, 1)
-	sub, err := bus.Subscribe(func(userCreated) {
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) {
 		close(handlerStarted)
 		<-allowReentry
-		reentrant, subscribeErr := bus.Subscribe(func(userCreated) {})
+		reentrant, subscribeErr := bus.Subscribe(context.Background(), func(userCreated) {})
 		if subscribeErr == nil {
 			subscribeErr = reentrant.Close()
 		}
@@ -347,7 +347,7 @@ func TestSubscriptionCloseAllowsCallbackReentrancy(t *testing.T) {
 
 	publishDone := make(chan error, 1)
 	go func() {
-		publishDone <- bus.Publish(userCreated{})
+		publishDone <- bus.Publish(context.Background(), userCreated{})
 	}()
 	waitForSignal(t, handlerStarted, "handler entry")
 
@@ -380,7 +380,7 @@ func TestSubscriptionCloseReturnsStableTransportError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New returned error: %v", err)
 	}
-	sub, err := bus.Subscribe(func(userCreated) {})
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}

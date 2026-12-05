@@ -3,13 +3,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/events"
 )
 
 // main keeps this generated example compile-checked.
 func main() {
-	// Publish publishes an event using the background context.
+	// Publish publishes an event with the supplied context.
 
 	// Example: publish a typed event
 	type UserCreated struct {
@@ -17,9 +18,9 @@ func main() {
 	}
 
 	bus, _ := events.NewSync()
-	_, _ = bus.Subscribe(func(event UserCreated) {
+	_, _ = bus.Subscribe(context.Background(), func(event UserCreated) {
 		fmt.Println(event.ID)
 	})
-	_ = bus.Publish(UserCreated{ID: "123"})
+	_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 	// 123
 }
