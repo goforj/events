@@ -107,9 +107,9 @@ func TestPublishContextHonorsContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = driver.PublishContext(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
+	err = driver.Publish(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
 	if err != context.Canceled {
-		t.Fatalf("PublishContext() error = %v, want %v", err, context.Canceled)
+		t.Fatalf("Publish() error = %v, want %v", err, context.Canceled)
 	}
 }
 
@@ -123,9 +123,9 @@ func TestPublishContextReturnsEnsureTopicError(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 
-	err = driver.PublishContext(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
+	err = driver.Publish(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
 	if err == nil {
-		t.Fatal("expected PublishContext to return an error")
+		t.Fatal("expected Publish to return an error")
 	}
 }
 
@@ -139,10 +139,10 @@ func TestSubscribeContextHonorsContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	if _, err := driver.SubscribeContext(ctx, "orders.created", func(context.Context, eventscore.Message) error {
+	if _, err := driver.Subscribe(ctx, "orders.created", func(context.Context, eventscore.Message) error {
 		return nil
 	}); err != context.Canceled {
-		t.Fatalf("SubscribeContext() error = %v, want %v", err, context.Canceled)
+		t.Fatalf("Subscribe() error = %v, want %v", err, context.Canceled)
 	}
 }
 
@@ -156,11 +156,11 @@ func TestSubscribeContextReturnsEnsureTopicError(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 
-	_, err = driver.SubscribeContext(ctx, "orders.created", func(context.Context, eventscore.Message) error {
+	_, err = driver.Subscribe(ctx, "orders.created", func(context.Context, eventscore.Message) error {
 		return nil
 	})
 	if err == nil {
-		t.Fatal("expected SubscribeContext to return an error")
+		t.Fatal("expected Subscribe to return an error")
 	}
 }
 

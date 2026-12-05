@@ -73,7 +73,7 @@ func TestMessageHeadersRequireOptIn(t *testing.T) {
 				t.Fatal("constructor lost framing option")
 			}
 			if !enabled {
-				if err := driver.PublishContext(context.Background(), eventscore.Message{Headers: map[string]string{"traceparent": "value"}}); err == nil || err.Error() != "redisevents: message headers require Config.EnableHeaders" {
+				if err := driver.Publish(context.Background(), eventscore.Message{Headers: map[string]string{"traceparent": "value"}}); err == nil || err.Error() != "redisevents: message headers require Config.EnableHeaders" {
 					t.Fatalf("disabled headers error=%v", err)
 				}
 			}

@@ -61,9 +61,9 @@ func TestPublishContextHonorsContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err := driver.PublishContext(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
+	err := driver.Publish(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
 	if err != context.Canceled {
-		t.Fatalf("PublishContext() error = %v, want %v", err, context.Canceled)
+		t.Fatalf("Publish() error = %v, want %v", err, context.Canceled)
 	}
 }
 
@@ -76,12 +76,12 @@ func TestPublishContextPublishesToEnsuredTopic(t *testing.T) {
 		topics:    make(map[string]string),
 	}
 
-	err := driver.PublishContext(context.Background(), eventscore.Message{
+	err := driver.Publish(context.Background(), eventscore.Message{
 		Topic:   "orders.created",
 		Payload: []byte(`{"id":"123"}`),
 	})
 	if err != nil {
-		t.Fatalf("PublishContext returned error: %v", err)
+		t.Fatalf("Publish returned error: %v", err)
 	}
 	if snsClient.publishTopicARN != "arn:aws:sns:us-east-1:000000000000:orders-created" {
 		t.Fatalf("publish topic arn = %q", snsClient.publishTopicARN)
@@ -298,7 +298,7 @@ func TestPublishContextAttributeLimit(t *testing.T) {
 			for index := range count {
 				headers[fmt.Sprintf("field%d", index)] = "value"
 			}
-			err := driver.PublishContext(context.Background(), eventscore.Message{Topic: "orders.created", Payload: []byte("exact"), Headers: headers})
+			err := driver.Publish(context.Background(), eventscore.Message{Topic: "orders.created", Payload: []byte("exact"), Headers: headers})
 			if count > 10 {
 				if err == nil || !strings.Contains(err.Error(), "at most 10") {
 					t.Fatalf("attribute overflow error = %v", err)

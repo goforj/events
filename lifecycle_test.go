@@ -35,8 +35,8 @@ func (t *lifecycleTransport) Ready(context.Context) error {
 	return nil
 }
 
-// PublishContext delivers through the currently active fixture callbacks.
-func (t *lifecycleTransport) PublishContext(ctx context.Context, msg eventscore.Message) error {
+// Publish delivers through the currently active fixture callbacks.
+func (t *lifecycleTransport) Publish(ctx context.Context, msg eventscore.Message) error {
 	t.mu.Lock()
 	handlers := append([]eventscore.MessageHandler(nil), t.handlers...)
 	subs := append([]*lifecycleTransportSubscription(nil), t.subscriptions...)
@@ -52,8 +52,8 @@ func (t *lifecycleTransport) PublishContext(ctx context.Context, msg eventscore.
 	return nil
 }
 
-// SubscribeContext records one callback and can pause or fail the setup handshake deterministically.
-func (t *lifecycleTransport) SubscribeContext(_ context.Context, _ string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+// Subscribe records one callback and can pause or fail the setup handshake deterministically.
+func (t *lifecycleTransport) Subscribe(_ context.Context, _ string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	t.mu.Lock()
 	t.subscribeCalls++
 	start := t.subscribeStart

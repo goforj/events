@@ -161,9 +161,9 @@ func (d *Driver) Ready(ctx context.Context) error {
 	return err
 }
 
-// PublishContext publishes a topic payload through JetStream.
+// Publish publishes a topic payload through JetStream.
 // @group Drivers
-func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) error {
+func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -177,9 +177,9 @@ func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) err
 	return err
 }
 
-// SubscribeContext subscribes to a topic through an ephemeral pull consumer.
+// Subscribe subscribes to a topic through an ephemeral pull consumer.
 // @group Drivers
-func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()

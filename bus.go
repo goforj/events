@@ -171,7 +171,7 @@ func (b *Bus) Publish(ctx context.Context, event any) error {
 		msg.Headers = boundedContextCarrier(b.propagator.Inject(ctx))
 	}
 	if b.transport != nil {
-		return b.transport.PublishContext(ctx, msg)
+		return b.transport.Publish(ctx, msg)
 	}
 	return b.dispatchMessage(ctx, msg)
 }
@@ -281,7 +281,7 @@ func (b *Bus) Subscribe(ctx context.Context, handler any) (Subscription, error) 
 		return b.waitForTransportSetup(ctx, registered, setup)
 	}
 
-	transportSub, err := b.transport.SubscribeContext(ctx, registered.topic, func(msgCtx context.Context, msg eventscore.Message) error {
+	transportSub, err := b.transport.Subscribe(ctx, registered.topic, func(msgCtx context.Context, msg eventscore.Message) error {
 		return b.dispatchTransportMessage(msgCtx, msg, registered.generation)
 	})
 	if err == nil && isNilInterface(transportSub) {

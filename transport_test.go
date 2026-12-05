@@ -34,8 +34,8 @@ func (f *fakeTransport) Ready(ctx context.Context) error {
 	return f.readyErr
 }
 
-// PublishContext records the message and synchronously invokes the topic subscriber.
-func (f *fakeTransport) PublishContext(ctx context.Context, msg eventscore.Message) error {
+// Publish records the message and synchronously invokes the topic subscriber.
+func (f *fakeTransport) Publish(ctx context.Context, msg eventscore.Message) error {
 	f.lastCtx = ctx
 	if f.publishErr != nil {
 		return f.publishErr
@@ -50,8 +50,8 @@ func (f *fakeTransport) PublishContext(ctx context.Context, msg eventscore.Messa
 	return nil
 }
 
-// SubscribeContext installs one topic handler and returns a subscription that removes it.
-func (f *fakeTransport) SubscribeContext(_ context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+// Subscribe installs one topic handler and returns a subscription that removes it.
+func (f *fakeTransport) Subscribe(_ context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	if f.subscribeErr != nil {
 		return nil, f.subscribeErr
 	}

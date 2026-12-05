@@ -79,9 +79,9 @@ func (d *Driver) Ready(ctx context.Context) error {
 	return d.conn.Flush()
 }
 
-// PublishContext publishes a topic payload to NATS.
+// Publish publishes a topic payload to NATS.
 // @group Drivers
-func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) error {
+func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -92,9 +92,9 @@ func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) err
 	return d.conn.Flush()
 }
 
-// SubscribeContext subscribes to a NATS subject and forwards messages.
+// Subscribe subscribes to a NATS subject and forwards messages.
 // @group Drivers
-func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()

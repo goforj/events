@@ -17,8 +17,8 @@ type DriverAPI interface {
 	Driver() Driver
 	// Ready verifies backend connectivity with the caller context.
 	Ready(context.Context) error
-	// PublishContext publishes one transport message with the caller context.
-	PublishContext(context.Context, Message) error
-	// SubscribeContext registers a low-level topic handler with the caller context.
-	SubscribeContext(context.Context, string, MessageHandler) (Subscription, error)
+	// Publish publishes one transport message with the caller context.
+	Publish(context.Context, Message) error
+	// Subscribe registers a low-level topic handler with the caller context.
+	Subscribe(context.Context, string, MessageHandler) (Subscription, error)
 }

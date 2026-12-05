@@ -4,18 +4,22 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"github.com/goforj/events/driver/redisevents"
 	"github.com/goforj/events/eventscore"
 )
 
 // main keeps this generated example compile-checked.
 func main() {
-	// PublishContext publishes a topic payload via Redis pub/sub.
+	// Subscribe subscribes to a Redis pub/sub channel.
 
-	// Example: publish a raw message through Redis
+	// Example: subscribe to a Redis channel
 	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
-	_ = driver.PublishContext(context.Background(), eventscore.Message{
-		Topic:   "users.created",
-		Payload: []byte(`{"id":"123"}`),
+	sub, _ := driver.Subscribe(context.Background(), "users.created", func(ctx context.Context, msg eventscore.Message) error {
+		_ = ctx
+		_ = msg
+		return nil
 	})
+	fmt.Println(sub != nil)
+	// true
 }

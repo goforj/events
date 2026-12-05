@@ -196,9 +196,9 @@ func (d *Driver) Ready(ctx context.Context) error {
 	return err
 }
 
-// PublishContext publishes a topic payload to SNS.
+// Publish publishes a topic payload to SNS.
 // @group Drivers
-func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) error {
+func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	var err error
 	ctx, err = normalizeContext(ctx)
 	if err != nil {
@@ -220,9 +220,9 @@ func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) err
 	return err
 }
 
-// SubscribeContext subscribes to an SNS topic through a dedicated SQS queue.
+// Subscribe subscribes to an SNS topic through a dedicated SQS queue.
 // @group Drivers
-func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	var err error
 	ctx, err = normalizeContext(ctx)
 	if err != nil {
