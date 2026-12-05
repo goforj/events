@@ -79,7 +79,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if _, err := bus.Subscribe(func(_ context.Context, event UserCreated) error {
+
+	ctx := context.Background()
+	if _, err := bus.Subscribe(ctx, func(_ context.Context, event UserCreated) error {
 		fmt.Println("User created:", event.ID)
 		// User created: 123
 		return nil
@@ -87,7 +89,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if err := bus.Publish(UserCreated{ID: "123"}); err != nil {
+	if err := bus.Publish(ctx, UserCreated{ID: "123"}); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -205,7 +207,7 @@ or hard CI performance gates.
 
 | Group | Functions |
 |------:|-----------|
-| **Bus** | [Driver](#bus-driver) · [Ready](#bus-ready) · [WithContext](#bus-withcontext) |
+| **Bus** | [Driver](#bus-driver) · [Ready](#bus-ready) |
 | **Config** | [Config](#events-config) · [gcppubsubevents.Config](#gcppubsubevents-config) · [kafkaevents.Config](#kafkaevents-config) · [natsevents.Config](#natsevents-config) · [natsjetstreamevents.Config](#natsjetstreamevents-config) · [redisevents.Config](#redisevents-config) · [snsevents.Config](#snsevents-config) |
 | **Construction** | [New](#events-new) · [NewNull](#events-newnull) · [NewSync](#events-newsync) |
 | **Driver Constructors** | [gcppubsubevents.New](#gcppubsubevents-new) · [kafkaevents.New](#kafkaevents-new) · [natsevents.New](#natsevents-new) · [natsjetstreamevents.New](#natsjetstreamevents-new) · [redisevents.New](#redisevents-new) · [snsevents.New](#snsevents-new) |
@@ -234,13 +236,9 @@ Ready reports whether the bus is ready.
 
 ```go
 bus, _ := events.NewSync()
-fmt.Println(bus.Ready() == nil)
+fmt.Println(bus.Ready(context.Background()) == nil)
 // true
 ```
-
-### <a id="bus-withcontext"></a>WithContext
-
-WithContext returns a derived bus handle bound to ctx for subsequent operations.
 
 ## Config
 
@@ -536,7 +534,7 @@ WithContextPropagator enables optional message context propagation without addin
 
 ### <a id="bus-publish"></a>Publish
 
-Publish publishes an event using the background context.
+Publish publishes an event with the supplied context.
 
 ```go
 type UserCreated struct {
@@ -544,10 +542,10 @@ type UserCreated struct {
 }
 
 bus, _ := events.NewSync()
-_, _ = bus.Subscribe(func(event UserCreated) {
+_, _ = bus.Subscribe(context.Background(), func(event UserCreated) {
 	fmt.Println(event.ID)
 })
-_ = bus.Publish(UserCreated{ID: "123"})
+_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 // 123
 ```
 
@@ -563,7 +561,7 @@ Topic returns the stable routing key shared by publishers and subscribers.
 
 ### <a id="bus-subscribe"></a>Subscribe
 
-Subscribe registers a handler using the background context.
+Subscribe registers a handler with the supplied context.
 
 ```go
 type UserCreated struct {
@@ -571,12 +569,12 @@ type UserCreated struct {
 }
 
 bus, _ := events.NewSync()
-sub, _ := bus.Subscribe(func(ctx context.Context, event UserCreated) error {
+sub, _ := bus.Subscribe(context.Background(), func(ctx context.Context, event UserCreated) error {
 	fmt.Println(event.ID)
 	return nil
 })
 defer sub.Close()
-_ = bus.Publish(UserCreated{ID: "123"})
+_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 // 123
 ```
 
@@ -590,12 +588,12 @@ type UserCreated struct {
 }
 
 bus, _ := events.NewSync()
-sub, _ := bus.Subscribe(func(event UserCreated) {
+sub, _ := bus.Subscribe(context.Background(), func(event UserCreated) {
 	fmt.Println("received", event.ID)
 })
-_ = bus.Publish(UserCreated{ID: "123"})
+_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 _ = sub.Close()
-_ = bus.Publish(UserCreated{ID: "456"})
+_ = bus.Publish(context.Background(), UserCreated{ID: "456"})
 // received 123
 ```
 
@@ -618,7 +616,7 @@ Bus returns the wrapped API to inject into code under test.
 ```go
 fake := events.NewFake()
 bus := fake.Bus()
-fmt.Println(bus.Ready() == nil)
+fmt.Println(bus.Ready(context.Background()) == nil)
 // true
 ```
 
@@ -632,7 +630,7 @@ type UserCreated struct {
 }
 
 fake := events.NewFake()
-_ = fake.Bus().Publish(UserCreated{ID: "123"})
+_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 fmt.Println(fake.Count())
 // 1
 ```
@@ -647,7 +645,7 @@ type UserCreated struct {
 }
 
 fake := events.NewFake()
-_ = fake.Bus().Publish(UserCreated{ID: "123"})
+_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 fmt.Println(len(fake.Records()))
 // 1
 ```
@@ -662,7 +660,7 @@ type UserCreated struct {
 }
 
 fake := events.NewFake()
-_ = fake.Bus().Publish(UserCreated{ID: "123"})
+_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 fake.Reset()
 fmt.Println(fake.Count())
 // 0

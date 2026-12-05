@@ -147,8 +147,8 @@ func TestPublishContextPreservesPayload(t *testing.T) {
 				headers["custom"] = strings.Repeat("v", 1025)
 			}
 			payload := []byte("{\"order_id\":42}")
-			if err := driver.PublishContext(ctx, eventscore.Message{Topic: "orders.created", Payload: payload, Headers: headers}); err != nil {
-				t.Fatalf("PublishContext() error = %v", err)
+			if err := driver.Publish(ctx, eventscore.Message{Topic: "orders.created", Payload: payload, Headers: headers}); err != nil {
+				t.Fatalf("Publish() error = %v", err)
 			}
 			req := <-capture.requests
 			if len(req.Messages) != 1 {
@@ -222,9 +222,9 @@ func TestPublishContextHonorsContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err := driver.PublishContext(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
+	err := driver.Publish(ctx, eventscore.Message{Topic: "orders.created", Payload: []byte("x")})
 	if err != context.Canceled {
-		t.Fatalf("PublishContext() error = %v, want %v", err, context.Canceled)
+		t.Fatalf("Publish() error = %v, want %v", err, context.Canceled)
 	}
 }
 
@@ -234,16 +234,16 @@ func TestSubscribeContextHonorsContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	if _, err := driver.SubscribeContext(ctx, "orders.created", func(context.Context, eventscore.Message) error {
+	if _, err := driver.Subscribe(ctx, "orders.created", func(context.Context, eventscore.Message) error {
 		return nil
 	}); err != context.Canceled {
-		t.Fatalf("SubscribeContext() error = %v, want %v", err, context.Canceled)
+		t.Fatalf("Subscribe() error = %v, want %v", err, context.Canceled)
 	}
 }
 
 // TestSubscribeContextRejectsNilHandler verifies required callbacks fail before backend access.
 func TestSubscribeContextRejectsNilHandler(t *testing.T) {
-	if _, err := (&Driver{}).SubscribeContext(context.Background(), "orders.created", nil); err == nil {
+	if _, err := (&Driver{}).Subscribe(context.Background(), "orders.created", nil); err == nil {
 		t.Fatal("expected nil handler error")
 	}
 }

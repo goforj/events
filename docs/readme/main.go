@@ -454,7 +454,7 @@ func renderedExamples(fn *FuncDoc) []Example {
 		return nil
 	}
 	switch fn.DisplayName {
-	case "Driver.Driver", "Driver.Ready", "Driver.PublishContext", "Driver.SubscribeContext":
+	case "Driver.Driver", "Driver.Ready", "Driver.Publish", "Driver.Subscribe":
 		return nil
 	}
 	return fn.Examples
@@ -463,7 +463,7 @@ func renderedExamples(fn *FuncDoc) []Example {
 // skipFuncDoc keeps repeated driver contract methods out of the generated API index.
 func skipFuncDoc(fn *FuncDoc) bool {
 	switch fn.DisplayName {
-	case "Driver.Driver", "Driver.Ready", "Driver.PublishContext", "Driver.SubscribeContext":
+	case "Driver.Driver", "Driver.Ready", "Driver.Publish", "Driver.Subscribe":
 		return true
 	}
 	return false

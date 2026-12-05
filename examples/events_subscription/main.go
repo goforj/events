@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/events"
 )
@@ -17,11 +18,11 @@ func main() {
 	}
 
 	bus, _ := events.NewSync()
-	sub, _ := bus.Subscribe(func(event UserCreated) {
+	sub, _ := bus.Subscribe(context.Background(), func(event UserCreated) {
 		fmt.Println("received", event.ID)
 	})
-	_ = bus.Publish(UserCreated{ID: "123"})
+	_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 	_ = sub.Close()
-	_ = bus.Publish(UserCreated{ID: "456"})
+	_ = bus.Publish(context.Background(), UserCreated{ID: "456"})
 	// received 123
 }

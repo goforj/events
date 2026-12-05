@@ -128,17 +128,17 @@ func (d *Driver) Ready(ctx context.Context) error {
 	return d.client.Ping(ctx).Err()
 }
 
-// PublishContext publishes a topic payload via Redis pub/sub.
+// Publish publishes a topic payload via Redis pub/sub.
 // @group Drivers
 //
 // Example: publish a raw message through Redis
 //
 //	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
-//	_ = driver.PublishContext(context.Background(), eventscore.Message{
+//	_ = driver.Publish(context.Background(), eventscore.Message{
 //		Topic:   "users.created",
 //		Payload: []byte(`{"id":"123"}`),
 //	})
-func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) error {
+func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	ctx = normalizeContext(ctx)
 	payload, err := encodeMessage(msg, d.enableHeaders)
 	if err != nil {
@@ -147,20 +147,20 @@ func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) err
 	return d.client.Publish(ctx, msg.Topic, payload).Err()
 }
 
-// SubscribeContext subscribes to a Redis pub/sub channel.
+// Subscribe subscribes to a Redis pub/sub channel.
 // @group Drivers
 //
 // Example: subscribe to a Redis channel
 //
 //	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
-//	sub, _ := driver.SubscribeContext(context.Background(), "users.created", func(ctx context.Context, msg eventscore.Message) error {
+//	sub, _ := driver.Subscribe(context.Background(), "users.created", func(ctx context.Context, msg eventscore.Message) error {
 //		_ = ctx
 //		_ = msg
 //		return nil
 //	})
 //	fmt.Println(sub != nil)
 //	// true
-func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	ctx = normalizeContext(ctx)
 	if err := ctx.Err(); err != nil {
 		return nil, err

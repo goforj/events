@@ -58,7 +58,7 @@ func NewFake() *Fake {
 //
 //	fake := events.NewFake()
 //	bus := fake.Bus()
-//	fmt.Println(bus.Ready() == nil)
+//	fmt.Println(bus.Ready(context.Background()) == nil)
 //	// true
 func (f *Fake) Bus() API {
 	return f.bus
@@ -74,7 +74,7 @@ func (f *Fake) Bus() API {
 //	}
 //
 //	fake := events.NewFake()
-//	_ = fake.Bus().Publish(UserCreated{ID: "123"})
+//	_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 //	fmt.Println(len(fake.Records()))
 //	// 1
 func (f *Fake) Records() []Record {
@@ -91,7 +91,7 @@ func (f *Fake) Records() []Record {
 //	}
 //
 //	fake := events.NewFake()
-//	_ = fake.Bus().Publish(UserCreated{ID: "123"})
+//	_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 //	fake.Reset()
 //	fmt.Println(fake.Count())
 //	// 0
@@ -109,7 +109,7 @@ func (f *Fake) Reset() {
 //	}
 //
 //	fake := events.NewFake()
-//	_ = fake.Bus().Publish(UserCreated{ID: "123"})
+//	_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
 //	fmt.Println(fake.Count())
 //	// 1
 func (f *Fake) Count() int {
@@ -123,40 +123,27 @@ type fakeBus struct {
 	records []Record
 }
 
-type boundFakeBus struct {
-	parent *fakeBus
-	inner  API
-}
-
 // Driver preserves the wrapped backend identity for code exercised through the fake.
 func (b *fakeBus) Driver() eventscore.Driver {
 	return b.inner.Driver()
 }
 
-// WithContext keeps context-bound operations attached to the same recording state.
-func (b *fakeBus) WithContext(ctx context.Context) API {
-	return &boundFakeBus{
-		parent: b,
-		inner:  b.inner.WithContext(ctx),
-	}
-}
-
 // Ready delegates readiness so the fake preserves the wrapped bus contract.
-func (b *fakeBus) Ready() error {
-	return b.inner.Ready()
+func (b *fakeBus) Ready(ctx context.Context) error {
+	return b.inner.Ready(ctx)
 }
 
 // Publish records the attempt before delegation so failed publishes remain observable in tests.
-func (b *fakeBus) Publish(event any) error {
+func (b *fakeBus) Publish(ctx context.Context, event any) error {
 	b.mu.Lock()
 	b.records = append(b.records, Record{Event: event})
 	b.mu.Unlock()
-	return b.inner.Publish(event)
+	return b.inner.Publish(ctx, event)
 }
 
 // Subscribe delegates handler registration without introducing fake-only delivery semantics.
-func (b *fakeBus) Subscribe(handler any) (Subscription, error) {
-	return b.inner.Subscribe(handler)
+func (b *fakeBus) Subscribe(ctx context.Context, handler any) (Subscription, error) {
+	return b.inner.Subscribe(ctx, handler)
 }
 
 // Records returns a snapshot so callers cannot mutate concurrent fake state.
@@ -173,35 +160,4 @@ func (b *fakeBus) Reset() {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.records = nil
-}
-
-// WithContext rebinds operations while preserving the parent recorder.
-func (b *boundFakeBus) WithContext(ctx context.Context) API {
-	return &boundFakeBus{
-		parent: b.parent,
-		inner:  b.parent.inner.WithContext(ctx),
-	}
-}
-
-// Driver preserves the wrapped context-bound backend identity.
-func (b *boundFakeBus) Driver() eventscore.Driver {
-	return b.inner.Driver()
-}
-
-// Ready delegates through the bound handle so its context remains effective.
-func (b *boundFakeBus) Ready() error {
-	return b.inner.Ready()
-}
-
-// Publish records through the shared parent before context-bound delegation.
-func (b *boundFakeBus) Publish(event any) error {
-	b.parent.mu.Lock()
-	b.parent.records = append(b.parent.records, Record{Event: event})
-	b.parent.mu.Unlock()
-	return b.inner.Publish(event)
-}
-
-// Subscribe delegates through the bound handle so subscription context remains effective.
-func (b *boundFakeBus) Subscribe(handler any) (Subscription, error) {
-	return b.inner.Subscribe(handler)
 }

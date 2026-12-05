@@ -13,8 +13,7 @@ The root `sync` bus is the reference behavior.
 - handler order is deterministic
 - the first handler error is returned from `Publish`
 - subscription teardown is explicit via `Subscription.Close()`
-- context-bound handles share the same bus state; deriving a handle does not
-  clone subscriptions or synchronization
+- Pass context to each readiness check, publication, or subscription registration.
 - concurrent subscriptions for one topic share one transport setup, and all
   callers observe the same setup failure
 - the last local subscription closes its transport subscription without

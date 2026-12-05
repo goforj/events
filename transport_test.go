@@ -13,6 +13,7 @@ type fakeTransport struct {
 	mu           sync.Mutex
 	published    []eventscore.Message
 	subscribers  map[string]eventscore.MessageHandler
+	readyCtx     context.Context
 	readyErr     error
 	publishErr   error
 	subscribeErr error
@@ -28,12 +29,13 @@ func newFakeTransport() *fakeTransport {
 func (f *fakeTransport) Driver() eventscore.Driver { return eventscore.DriverNATS }
 
 // Ready returns the configured readiness failure without contacting an external broker.
-func (f *fakeTransport) Ready(context.Context) error {
+func (f *fakeTransport) Ready(ctx context.Context) error {
+	f.readyCtx = ctx
 	return f.readyErr
 }
 
-// PublishContext records the message and synchronously invokes the topic subscriber.
-func (f *fakeTransport) PublishContext(ctx context.Context, msg eventscore.Message) error {
+// Publish records the message and synchronously invokes the topic subscriber.
+func (f *fakeTransport) Publish(ctx context.Context, msg eventscore.Message) error {
 	f.lastCtx = ctx
 	if f.publishErr != nil {
 		return f.publishErr
@@ -48,8 +50,8 @@ func (f *fakeTransport) PublishContext(ctx context.Context, msg eventscore.Messa
 	return nil
 }
 
-// SubscribeContext installs one topic handler and returns a subscription that removes it.
-func (f *fakeTransport) SubscribeContext(_ context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+// Subscribe installs one topic handler and returns a subscription that removes it.
+func (f *fakeTransport) Subscribe(_ context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	if f.subscribeErr != nil {
 		return nil, f.subscribeErr
 	}
@@ -80,8 +82,18 @@ func TestBusWithTransportDelegatesReady(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New returned error: %v", err)
 	}
-	if err := bus.Ready(); !errors.Is(err, want) {
+	ctx := t.Context()
+	if err := bus.Ready(ctx); !errors.Is(err, want) {
 		t.Fatalf("Ready error = %v, want %v", err, want)
+	}
+	if transport.readyCtx != ctx {
+		t.Fatalf("transport received %v, want caller context", transport.readyCtx)
+	}
+	if err := bus.Ready(nil); !errors.Is(err, want) {
+		t.Fatalf("Ready(nil) error = %v, want %v", err, want)
+	}
+	if transport.readyCtx != context.Background() {
+		t.Fatalf("transport received %v, want background context", transport.readyCtx)
 	}
 }
 
@@ -93,11 +105,11 @@ func TestBusWithTransportPublishesAndReceives(t *testing.T) {
 		t.Fatalf("New returned error: %v", err)
 	}
 	called := false
-	_, err = bus.Subscribe(func(userCreated) { called = true })
+	_, err = bus.Subscribe(context.Background(), func(userCreated) { called = true })
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
-	if err := bus.Publish(userCreated{}); err != nil {
+	if err := bus.Publish(context.Background(), userCreated{}); err != nil {
 		t.Fatalf("Publish returned error: %v", err)
 	}
 	if !called {
@@ -118,7 +130,7 @@ func TestTransportSubscriptionClosesWhenLastHandlerRemoved(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New returned error: %v", err)
 	}
-	sub, err := bus.Subscribe(func(userCreated) {})
+	sub, err := bus.Subscribe(context.Background(), func(userCreated) {})
 	if err != nil {
 		t.Fatalf("Subscribe returned error: %v", err)
 	}
@@ -144,7 +156,7 @@ func TestBusWithTransportPropagatesPublishError(t *testing.T) {
 		t.Fatalf("New returned error: %v", err)
 	}
 
-	if err := bus.Publish(userCreated{}); !errors.Is(err, want) {
+	if err := bus.Publish(context.Background(), userCreated{}); !errors.Is(err, want) {
 		t.Fatalf("Publish error = %v, want %v", err, want)
 	}
 }
@@ -157,8 +169,8 @@ func TestBusWithTransportUsesBackgroundContextForNilPublishContext(t *testing.T)
 		t.Fatalf("New returned error: %v", err)
 	}
 
-	if err := bus.WithContext(nil).Publish(userCreated{}); err != nil {
-		t.Fatalf("WithContext(nil).Publish returned error: %v", err)
+	if err := bus.Publish(nil, userCreated{}); err != nil {
+		t.Fatalf("Publish(nil) returned error: %v", err)
 	}
 	if transport.lastCtx == nil {
 		t.Fatal("expected non-nil context to be forwarded")
@@ -176,7 +188,7 @@ func TestBusWithTransportRollsBackHandlerOnSubscribeError(t *testing.T) {
 		t.Fatalf("New returned error: %v", err)
 	}
 
-	if _, err := bus.Subscribe(func(userCreated) {}); !errors.Is(err, want) {
+	if _, err := bus.Subscribe(context.Background(), func(userCreated) {}); !errors.Is(err, want) {
 		t.Fatalf("Subscribe error = %v, want %v", err, want)
 	}
 

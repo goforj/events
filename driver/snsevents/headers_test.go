@@ -54,10 +54,10 @@ func TestPublishHeadersInvalidAttributes(t *testing.T) {
 			client := &recordingSNSClient{}
 			driver := &Driver{snsClient: client, topics: make(map[string]string)}
 			const payload = `{"id":"123","message":"unchanged"}`
-			if err := driver.PublishContext(context.Background(), eventscore.Message{
+			if err := driver.Publish(context.Background(), eventscore.Message{
 				Topic: "orders.created", Payload: []byte(payload), Headers: headers,
 			}); err != nil {
-				t.Fatalf("PublishContext() error = %v", err)
+				t.Fatalf("Publish() error = %v", err)
 			}
 			if client.publishTopicARN == "" || client.publishMessage != payload || client.publishAttributes != nil {
 				t.Fatalf("publication changed: topic %q, body %q, attributes %v", client.publishTopicARN, client.publishMessage, client.publishAttributes)
@@ -81,7 +81,7 @@ func TestPublishHeadersValidSnapshot(t *testing.T) {
 	}
 	client := &recordingSNSClient{}
 	driver := &Driver{snsClient: client, topics: make(map[string]string)}
-	if err := driver.PublishContext(context.Background(), eventscore.Message{
+	if err := driver.Publish(context.Background(), eventscore.Message{
 		Topic: "orders.created", Payload: []byte("exact"), Headers: headers,
 	}); err != nil {
 		t.Fatal(err)

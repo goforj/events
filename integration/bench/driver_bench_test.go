@@ -47,7 +47,7 @@ func BenchmarkDistributedPublishRoundTrip(b *testing.B) {
 			}
 
 			delivered := make(chan benchEvent, 1)
-			sub, err := bus.Subscribe(func(event benchEvent) {
+			sub, err := bus.Subscribe(context.Background(), func(event benchEvent) {
 				select {
 				case delivered <- event:
 				default:
@@ -75,7 +75,7 @@ func BenchmarkDistributedPublishRoundTrip(b *testing.B) {
 // publishAndAwait requires the broker to return the matching event before the shared deadline.
 func publishAndAwait(ctx context.Context, bus events.API, delivered <-chan benchEvent, id string) error {
 	payload := benchEvent{ID: id}
-	if err := bus.WithContext(ctx).Publish(payload); err != nil {
+	if err := bus.Publish(ctx, payload); err != nil {
 		return err
 	}
 	select {

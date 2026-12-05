@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/events"
 )
@@ -13,6 +14,6 @@ func main() {
 
 	// Example: check readiness
 	bus, _ := events.NewSync()
-	fmt.Println(bus.Ready() == nil)
+	fmt.Println(bus.Ready(context.Background()) == nil)
 	// true
 }

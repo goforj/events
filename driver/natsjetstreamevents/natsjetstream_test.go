@@ -77,20 +77,20 @@ func TestPublishAndSubscribeContext(t *testing.T) {
 	t.Cleanup(func() { _ = driver.Close() })
 
 	received := make(chan eventscore.Message, 1)
-	sub, err := driver.SubscribeContext(context.Background(), "orders.created", func(_ context.Context, msg eventscore.Message) error {
+	sub, err := driver.Subscribe(context.Background(), "orders.created", func(_ context.Context, msg eventscore.Message) error {
 		received <- msg
 		return nil
 	})
 	if err != nil {
-		t.Fatalf("SubscribeContext returned error: %v", err)
+		t.Fatalf("Subscribe returned error: %v", err)
 	}
 	t.Cleanup(func() { _ = sub.Close() })
 
-	if err := driver.PublishContext(context.Background(), eventscore.Message{
+	if err := driver.Publish(context.Background(), eventscore.Message{
 		Topic:   "orders.created",
 		Payload: []byte(`{"id":"123"}`),
 	}); err != nil {
-		t.Fatalf("PublishContext returned error: %v", err)
+		t.Fatalf("Publish returned error: %v", err)
 	}
 
 	select {
@@ -118,22 +118,22 @@ func TestSubscriptionCloseStopsDelivery(t *testing.T) {
 	t.Cleanup(func() { _ = driver.Close() })
 
 	received := make(chan struct{}, 1)
-	sub, err := driver.SubscribeContext(context.Background(), "orders.created", func(_ context.Context, msg eventscore.Message) error {
+	sub, err := driver.Subscribe(context.Background(), "orders.created", func(_ context.Context, msg eventscore.Message) error {
 		received <- struct{}{}
 		return nil
 	})
 	if err != nil {
-		t.Fatalf("SubscribeContext returned error: %v", err)
+		t.Fatalf("Subscribe returned error: %v", err)
 	}
 	if err := sub.Close(); err != nil {
 		t.Fatalf("Close returned error: %v", err)
 	}
 
-	if err := driver.PublishContext(context.Background(), eventscore.Message{
+	if err := driver.Publish(context.Background(), eventscore.Message{
 		Topic:   "orders.created",
 		Payload: []byte(`{"id":"123"}`),
 	}); err != nil {
-		t.Fatalf("PublishContext returned error: %v", err)
+		t.Fatalf("Publish returned error: %v", err)
 	}
 
 	select {

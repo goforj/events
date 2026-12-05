@@ -92,12 +92,12 @@ func TestPublishContextPreservesPayloadWithOptionalHeaders(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = driver.Close() })
 	received := make(chan eventscore.Message, 1)
-	sub, err := driver.SubscribeContext(context.Background(), "orders.optional", func(_ context.Context, msg eventscore.Message) error {
+	sub, err := driver.Subscribe(context.Background(), "orders.optional", func(_ context.Context, msg eventscore.Message) error {
 		received <- msg
 		return nil
 	})
 	if err != nil {
-		t.Fatalf("SubscribeContext returned error: %v", err)
+		t.Fatalf("Subscribe returned error: %v", err)
 	}
 	t.Cleanup(func() { _ = sub.Close() })
 	for _, test := range []struct {
@@ -119,8 +119,8 @@ func TestPublishContextPreservesPayloadWithOptionalHeaders(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			payload := []byte("payload: " + test.name + "\x00\xff")
 			original := maps.Clone(test.headers)
-			if err := driver.PublishContext(context.Background(), eventscore.Message{Topic: "orders.optional", Payload: payload, Headers: test.headers}); err != nil {
-				t.Fatalf("PublishContext returned error: %v", err)
+			if err := driver.Publish(context.Background(), eventscore.Message{Topic: "orders.optional", Payload: payload, Headers: test.headers}); err != nil {
+				t.Fatalf("Publish returned error: %v", err)
 			}
 			if !maps.Equal(test.headers, original) {
 				t.Fatal("publish changed caller headers")

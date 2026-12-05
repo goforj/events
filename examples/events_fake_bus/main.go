@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/events"
 )
@@ -14,6 +15,6 @@ func main() {
 	// Example: inject the fake bus into application code
 	fake := events.NewFake()
 	bus := fake.Bus()
-	fmt.Println(bus.Ready() == nil)
+	fmt.Println(bus.Ready(context.Background()) == nil)
 	// true
 }

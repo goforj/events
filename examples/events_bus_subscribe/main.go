@@ -10,7 +10,7 @@ import (
 
 // main keeps this generated example compile-checked.
 func main() {
-	// Subscribe registers a handler using the background context.
+	// Subscribe registers a handler with the supplied context.
 
 	// Example: subscribe to a typed event
 	type UserCreated struct {
@@ -18,11 +18,11 @@ func main() {
 	}
 
 	bus, _ := events.NewSync()
-	sub, _ := bus.Subscribe(func(ctx context.Context, event UserCreated) error {
+	sub, _ := bus.Subscribe(context.Background(), func(ctx context.Context, event UserCreated) error {
 		fmt.Println(event.ID)
 		return nil
 	})
 	defer sub.Close()
-	_ = bus.Publish(UserCreated{ID: "123"})
+	_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 	// 123
 }

@@ -14,10 +14,9 @@ import (
 // @group Bus
 type Bus struct {
 	*busState
-	ctx context.Context
 }
 
-// busState holds the synchronization and resources shared by every context-bound bus handle.
+// busState holds the bus synchronization and subscription registry.
 type busState struct {
 	propagator ContextPropagator
 	driver     eventscore.Driver
@@ -112,14 +111,6 @@ func NewNull(opts ...Option) (*Bus, error) {
 	return New(Config{Driver: eventscore.DriverNull}, opts...)
 }
 
-// WithContext returns a derived bus handle bound to ctx for subsequent operations.
-// @group Bus
-func (b *Bus) WithContext(ctx context.Context) API {
-	clone := *b
-	clone.ctx = ctx
-	return &clone
-}
-
 // Driver reports the active backend.
 // @group Bus
 //
@@ -132,35 +123,25 @@ func (b *Bus) Driver() eventscore.Driver {
 	return b.driver
 }
 
-// context returns the handle context while normalizing nil contexts at the API boundary.
-func (b *Bus) context() context.Context {
-	if b.ctx == nil {
-		return context.Background()
-	}
-	return b.ctx
-}
-
 // Ready reports whether the bus is ready.
 // @group Bus
 //
 // Example: check readiness
 //
 //	bus, _ := events.NewSync()
-//	fmt.Println(bus.Ready() == nil)
+//	fmt.Println(bus.Ready(context.Background()) == nil)
 //	// true
-func (b *Bus) Ready() error {
-	return b.ready(b.context())
-}
-
-// ready performs the context-aware readiness check used by derived handles.
-func (b *Bus) ready(ctx context.Context) error {
+func (b *Bus) Ready(ctx context.Context) error {
 	if b.transport != nil {
+		if ctx == nil {
+			ctx = context.Background()
+		}
 		return b.transport.Ready(ctx)
 	}
 	return nil
 }
 
-// Publish publishes an event using the background context.
+// Publish publishes an event with the supplied context.
 // @group Publish
 //
 // Example: publish a typed event
@@ -170,17 +151,12 @@ func (b *Bus) ready(ctx context.Context) error {
 //	}
 //
 //	bus, _ := events.NewSync()
-//	_, _ = bus.Subscribe(func(event UserCreated) {
+//	_, _ = bus.Subscribe(context.Background(), func(event UserCreated) {
 //		fmt.Println(event.ID)
 //	})
-//	_ = bus.Publish(UserCreated{ID: "123"})
+//	_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 //	// 123
-func (b *Bus) Publish(event any) error {
-	return b.publish(b.context(), event)
-}
-
-// publish performs the context-aware publish used by derived handles.
-func (b *Bus) publish(ctx context.Context, event any) error {
+func (b *Bus) Publish(ctx context.Context, event any) error {
 	if b.driver == eventscore.DriverNull {
 		return nil
 	}
@@ -195,7 +171,7 @@ func (b *Bus) publish(ctx context.Context, event any) error {
 		msg.Headers = boundedContextCarrier(b.propagator.Inject(ctx))
 	}
 	if b.transport != nil {
-		return b.transport.PublishContext(ctx, msg)
+		return b.transport.Publish(ctx, msg)
 	}
 	return b.dispatchMessage(ctx, msg)
 }
@@ -248,7 +224,7 @@ func (b *Bus) dispatchHandlers(ctx context.Context, msg eventscore.Message, hand
 	return nil
 }
 
-// Subscribe registers a handler using the background context.
+// Subscribe registers a handler with the supplied context.
 // @group Subscribe
 //
 // Example: subscribe to a typed event
@@ -258,19 +234,14 @@ func (b *Bus) dispatchHandlers(ctx context.Context, msg eventscore.Message, hand
 //	}
 //
 //	bus, _ := events.NewSync()
-//	sub, _ := bus.Subscribe(func(ctx context.Context, event UserCreated) error {
+//	sub, _ := bus.Subscribe(context.Background(), func(ctx context.Context, event UserCreated) error {
 //		fmt.Println(event.ID)
 //		return nil
 //	})
 //	defer sub.Close()
-//	_ = bus.Publish(UserCreated{ID: "123"})
+//	_ = bus.Publish(context.Background(), UserCreated{ID: "123"})
 //	// 123
-func (b *Bus) Subscribe(handler any) (Subscription, error) {
-	return b.subscribe(b.context(), handler)
-}
-
-// subscribe performs the context-aware registration used by derived handles.
-func (b *Bus) subscribe(ctx context.Context, handler any) (Subscription, error) {
+func (b *Bus) Subscribe(ctx context.Context, handler any) (Subscription, error) {
 	registered, err := newRegisteredHandler(handler)
 	if err != nil {
 		return nil, err
@@ -310,7 +281,7 @@ func (b *Bus) subscribe(ctx context.Context, handler any) (Subscription, error) 
 		return b.waitForTransportSetup(ctx, registered, setup)
 	}
 
-	transportSub, err := b.transport.SubscribeContext(ctx, registered.topic, func(msgCtx context.Context, msg eventscore.Message) error {
+	transportSub, err := b.transport.Subscribe(ctx, registered.topic, func(msgCtx context.Context, msg eventscore.Message) error {
 		return b.dispatchTransportMessage(msgCtx, msg, registered.generation)
 	})
 	if err == nil && isNilInterface(transportSub) {

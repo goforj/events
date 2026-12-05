@@ -113,9 +113,9 @@ func (d *Driver) Ready(ctx context.Context) error {
 	return conn.Close()
 }
 
-// PublishContext publishes a topic payload to Kafka.
+// Publish publishes a topic payload to Kafka.
 // @group Drivers
-func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) error {
+func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -130,9 +130,9 @@ func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) err
 	})
 }
 
-// SubscribeContext subscribes to a Kafka topic and forwards messages.
+// Subscribe subscribes to a Kafka topic and forwards messages.
 // @group Drivers
-func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()

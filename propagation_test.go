@@ -35,7 +35,7 @@ func TestContextPropagatorPreservesLocalHandlerContext(t *testing.T) {
 	ctx, cancel := context.WithDeadline(context.WithValue(context.Background(), propagationKey("receiver"), "retained"), deadline)
 	defer cancel()
 	calls := 0
-	sub, err := bus.Subscribe(func(received context.Context, value event) error {
+	sub, err := bus.Subscribe(context.Background(), func(received context.Context, value event) error {
 		calls++
 		if received.Value(propagationKey("trace")) != "producer" || received.Value(propagationKey("receiver")) != "retained" || value.ID != "exact" {
 			t.Error("handler context or payload changed")
@@ -49,7 +49,7 @@ func TestContextPropagatorPreservesLocalHandlerContext(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer sub.Close()
-	if err := bus.WithContext(ctx).Publish(event{ID: "exact"}); err != nil {
+	if err := bus.Publish(ctx, event{ID: "exact"}); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -67,7 +67,7 @@ func TestContextPropagatorSnapshotsTransportHeaders(t *testing.T) {
 	}
 	type event struct{ ID string }
 	calls := 0
-	sub, err := bus.Subscribe(func(ctx context.Context, value event) error {
+	sub, err := bus.Subscribe(context.Background(), func(ctx context.Context, value event) error {
 		calls++
 		if ctx.Value(propagationKey("trace")) != "producer" || ctx.Value(propagationKey("private")) != nil || value.ID != "exact" {
 			t.Error("transport lost correlation or exposed publisher context values")
@@ -79,7 +79,7 @@ func TestContextPropagatorSnapshotsTransportHeaders(t *testing.T) {
 	}
 	defer sub.Close()
 	publisher := context.WithValue(context.Background(), propagationKey("private"), "never serialize")
-	if err := bus.WithContext(publisher).Publish(event{ID: "exact"}); err != nil {
+	if err := bus.Publish(publisher, event{ID: "exact"}); err != nil {
 		t.Fatal(err)
 	}
 	headers["traceparent"] = "changed"
@@ -115,7 +115,7 @@ func TestContextCarrierLimitsPreserveBusinessDelivery(t *testing.T) {
 			}
 			type event struct{ ID string }
 			calls := 0
-			sub, err := bus.Subscribe(func(ctx context.Context, value event) error {
+			sub, err := bus.Subscribe(context.Background(), func(ctx context.Context, value event) error {
 				calls++
 				if value.ID != "exact" || ctx.Value(propagationKey("trace")) != nil {
 					t.Error("invalid optional metadata changed delivery")
@@ -126,7 +126,7 @@ func TestContextCarrierLimitsPreserveBusinessDelivery(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer sub.Close()
-			if err := bus.Publish(event{ID: "exact"}); err != nil {
+			if err := bus.Publish(context.Background(), event{ID: "exact"}); err != nil {
 				t.Fatal(err)
 			}
 			message := transport.published[0]
@@ -189,7 +189,7 @@ func TestContextCarrierIsolatesExtractors(t *testing.T) {
 	type event struct{ ID string }
 	calls := 0
 	for range 2 {
-		sub, err := bus.Subscribe(func(ctx context.Context, value event) error {
+		sub, err := bus.Subscribe(context.Background(), func(ctx context.Context, value event) error {
 			calls++
 			if ctx.Value(propagationKey("trace")) != "producer" || value.ID != "exact" {
 				t.Error("earlier extraction changed the handler metadata")
@@ -201,7 +201,7 @@ func TestContextCarrierIsolatesExtractors(t *testing.T) {
 		}
 		defer sub.Close()
 	}
-	if err := bus.Publish(event{ID: "exact"}); err != nil {
+	if err := bus.Publish(context.Background(), event{ID: "exact"}); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 2 || transport.published[0].Headers["traceparent"] != "producer" {

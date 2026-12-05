@@ -136,12 +136,12 @@ func (d *Driver) Ready(ctx context.Context) error {
 	return err
 }
 
-// PublishContext publishes a topic payload to Google Pub/Sub.
+// Publish publishes a topic payload to Google Pub/Sub.
 // Headers are optional: if any attribute exceeds Pub/Sub's 100-attribute,
 // 256-byte key, or 1024-byte value limits, or its key starts with "goog",
 // the entire carrier is omitted while the payload bytes remain unchanged.
 // @group Drivers
-func (d *Driver) PublishContext(ctx context.Context, msg eventscore.Message) error {
+func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -168,9 +168,9 @@ func publishHeaders(headers map[string]string) map[string]string {
 	return maps.Clone(headers)
 }
 
-// SubscribeContext subscribes to a Google Pub/Sub topic and forwards messages.
+// Subscribe subscribes to a Google Pub/Sub topic and forwards messages.
 // @group Drivers
-func (d *Driver) SubscribeContext(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
+func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore.MessageHandler) (eventscore.Subscription, error) {
 	ctx = normalizeContext(ctx)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
