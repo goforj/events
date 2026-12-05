@@ -25,10 +25,7 @@ func RunBusContract(t *testing.T, factory Factory) {
 
 	t.Run("ready", func(t *testing.T) {
 		bus := factory(t)
-		err := bus.Ready(t.Context())
-		if err != nil {
-			t.Fatalf("Ready returned error: %v", err)
-		}
+		requireContractSuccess(t, "Ready", bus.Ready(t.Context()))
 	})
 
 	t.Run("publish_subscribe", func(t *testing.T) {
@@ -41,14 +38,9 @@ func RunBusContract(t *testing.T, factory Factory) {
 			called = true
 			return nil
 		})
-		if err != nil {
-			t.Fatalf("Subscribe returned error: %v", err)
-		}
+		requireContractSuccess(t, "Subscribe", err)
 		t.Cleanup(func() { _ = sub.Close() })
-		err = bus.Publish(t.Context(), contractEvent{})
-		if err != nil {
-			t.Fatalf("Publish returned error: %v", err)
-		}
+		requireContractSuccess(t, "Publish", bus.Publish(t.Context(), contractEvent{}))
 		if !called {
 			t.Fatal("expected handler to be called")
 		}
@@ -60,16 +52,11 @@ func RunBusContract(t *testing.T, factory Factory) {
 		sub, err := bus.Subscribe(t.Context(), func(contractEvent) {
 			calls++
 		})
-		if err != nil {
-			t.Fatalf("Subscribe returned error: %v", err)
-		}
+		requireContractSuccess(t, "Subscribe", err)
 		if err := sub.Close(); err != nil {
 			t.Fatalf("Close returned error: %v", err)
 		}
-		err = bus.Publish(t.Context(), contractEvent{})
-		if err != nil {
-			t.Fatalf("Publish returned error: %v", err)
-		}
+		requireContractSuccess(t, "Publish", bus.Publish(t.Context(), contractEvent{}))
 		if calls != 0 {
 			t.Fatalf("calls = %d, want 0", calls)
 		}
@@ -81,9 +68,7 @@ func RunBusContract(t *testing.T, factory Factory) {
 		_, err := bus.Subscribe(t.Context(), func(contractEvent) error {
 			return want
 		})
-		if err != nil {
-			t.Fatalf("Subscribe returned error: %v", err)
-		}
+		requireContractSuccess(t, "Subscribe", err)
 		err = bus.Publish(t.Context(), contractEvent{})
 		if !errors.Is(err, want) {
 			t.Fatalf("Publish error = %v, want %v", err, want)
@@ -96,14 +81,9 @@ func RunBusContract(t *testing.T, factory Factory) {
 		sub, err := bus.Subscribe(t.Context(), func(event overrideEvent) {
 			done <- event
 		})
-		if err != nil {
-			t.Fatalf("Subscribe returned error: %v", err)
-		}
+		requireContractSuccess(t, "Subscribe", err)
 		t.Cleanup(func() { _ = sub.Close() })
-		err = bus.Publish(t.Context(), overrideEvent{ID: "override"})
-		if err != nil {
-			t.Fatalf("Publish returned error: %v", err)
-		}
+		requireContractSuccess(t, "Publish", bus.Publish(t.Context(), overrideEvent{ID: "override"}))
 		select {
 		case event := <-done:
 			if event.ID != "override" {
@@ -121,10 +101,7 @@ func RunNullBusContract(t *testing.T, factory Factory) {
 
 	t.Run("ready", func(t *testing.T) {
 		bus := factory(t)
-		err := bus.Ready(t.Context())
-		if err != nil {
-			t.Fatalf("Ready returned error: %v", err)
-		}
+		requireContractSuccess(t, "Ready", bus.Ready(t.Context()))
 	})
 
 	t.Run("publish_is_noop", func(t *testing.T) {
@@ -134,16 +111,19 @@ func RunNullBusContract(t *testing.T, factory Factory) {
 			called = true
 			return nil
 		})
-		if err != nil {
-			t.Fatalf("Subscribe returned error: %v", err)
-		}
+		requireContractSuccess(t, "Subscribe", err)
 		t.Cleanup(func() { _ = sub.Close() })
-		err = bus.Publish(t.Context(), contractEvent{})
-		if err != nil {
-			t.Fatalf("Publish returned error: %v", err)
-		}
+		requireContractSuccess(t, "Publish", bus.Publish(t.Context(), contractEvent{}))
 		if called {
 			t.Fatal("expected null bus to skip handler delivery")
 		}
 	})
+}
+
+// requireContractSuccess reports an operation failure at its contract check.
+func requireContractSuccess(t *testing.T, operation string, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatalf("%s returned error: %v", operation, err)
+	}
 }
