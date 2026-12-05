@@ -1,8 +1,7 @@
 package eventsfake
 
-import "context"
-
 import (
+	"context"
 	"testing"
 )
 

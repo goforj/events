@@ -1,8 +1,9 @@
 package events
 
-import "context"
-
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 // BenchmarkPublishNoSubscribers measures synchronous publish overhead without handler dispatch.
 func BenchmarkPublishNoSubscribers(b *testing.B) {
