@@ -3,8 +3,8 @@ module goforj.dev/events/driver/kafkaevents
 go 1.25.0
 
 require (
-	goforj.dev/events/eventscore v0.4.0
 	github.com/segmentio/kafka-go v0.4.51
+	goforj.dev/events/eventscore v0.4.0
 )
 
 require (

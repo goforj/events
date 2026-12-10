@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"goforj.dev/events/eventscore"
 	"github.com/nats-io/nats-server/v2/server"
 	"github.com/nats-io/nats.go"
+	"goforj.dev/events/eventscore"
 )
 
 // TestNewRequiresURLOrConn verifies NATS construction requires a URL or injected connection.

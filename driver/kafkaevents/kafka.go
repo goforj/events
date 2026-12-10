@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"goforj.dev/events/eventscore"
 	"github.com/segmentio/kafka-go"
+	"goforj.dev/events/eventscore"
 )
 
 // Driver is a Kafka-backed events transport.

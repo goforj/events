@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"goforj.dev/events/eventscore"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
+	"goforj.dev/events/eventscore"
 )
 
 var nextConsumerID atomic.Uint64

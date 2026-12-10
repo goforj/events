@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"goforj.dev/events/eventscore"
 	"github.com/nats-io/nats.go"
+	"goforj.dev/events/eventscore"
 )
 
 // TestCarrierHeaders exercises native fields, repeated values, and the ordinary header-free path.

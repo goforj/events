@@ -3,6 +3,9 @@ module goforj.dev/events/integration
 go 1.26.0
 
 require (
+	github.com/testcontainers/testcontainers-go v0.45.0
+	github.com/testcontainers/testcontainers-go/modules/gcloud v0.45.0
+	github.com/testcontainers/testcontainers-go/modules/kafka v0.45.0
 	goforj.dev/events v0.4.0
 	goforj.dev/events/driver/gcppubsubevents v0.4.0
 	goforj.dev/events/driver/kafkaevents v0.4.0
@@ -12,9 +15,6 @@ require (
 	goforj.dev/events/driver/snsevents v0.4.0
 	goforj.dev/events/eventscore v0.4.0
 	goforj.dev/events/eventstest v0.4.0
-	github.com/testcontainers/testcontainers-go v0.45.0
-	github.com/testcontainers/testcontainers-go/modules/gcloud v0.45.0
-	github.com/testcontainers/testcontainers-go/modules/kafka v0.45.0
 )
 
 require (

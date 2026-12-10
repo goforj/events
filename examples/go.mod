@@ -3,6 +3,7 @@ module goforj.dev/events/examples
 go 1.26.0
 
 require (
+	github.com/nats-io/nats.go v1.56.0
 	goforj.dev/events v0.4.0
 	goforj.dev/events/driver/gcppubsubevents v0.4.0
 	goforj.dev/events/driver/kafkaevents v0.4.0
@@ -11,7 +12,6 @@ require (
 	goforj.dev/events/driver/redisevents v0.4.0
 	goforj.dev/events/driver/snsevents v0.4.0
 	goforj.dev/events/eventscore v0.4.0
-	github.com/nats-io/nats.go v1.56.0
 )
 
 require (

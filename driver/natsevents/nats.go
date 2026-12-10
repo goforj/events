@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"goforj.dev/events/eventscore"
 	"github.com/nats-io/nats.go"
+	"goforj.dev/events/eventscore"
 )
 
 // Driver is a NATS-backed events transport.
