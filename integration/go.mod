@@ -1,17 +1,17 @@
-module github.com/goforj/events/integration
+module goforj.dev/events/integration
 
 go 1.26.0
 
 require (
-	github.com/goforj/events v0.3.0
-	github.com/goforj/events/driver/gcppubsubevents v0.3.0
-	github.com/goforj/events/driver/kafkaevents v0.3.0
-	github.com/goforj/events/driver/natsevents v0.3.0
-	github.com/goforj/events/driver/natsjetstreamevents v0.3.0
-	github.com/goforj/events/driver/redisevents v0.3.0
-	github.com/goforj/events/driver/snsevents v0.3.0
-	github.com/goforj/events/eventscore v0.3.0
-	github.com/goforj/events/eventstest v0.3.0
+	goforj.dev/events v0.4.0
+	goforj.dev/events/driver/gcppubsubevents v0.4.0
+	goforj.dev/events/driver/kafkaevents v0.4.0
+	goforj.dev/events/driver/natsevents v0.4.0
+	goforj.dev/events/driver/natsjetstreamevents v0.4.0
+	goforj.dev/events/driver/redisevents v0.4.0
+	goforj.dev/events/driver/snsevents v0.4.0
+	goforj.dev/events/eventscore v0.4.0
+	goforj.dev/events/eventstest v0.4.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/gcloud v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/kafka v0.45.0
@@ -118,20 +118,20 @@ require (
 	software.sslmate.com/src/go-pkcs12 v0.7.3 // indirect
 )
 
-replace github.com/goforj/events => ./..
+replace goforj.dev/events => ./..
 
-replace github.com/goforj/events/eventscore => ../eventscore
+replace goforj.dev/events/eventscore => ../eventscore
 
-replace github.com/goforj/events/driver/gcppubsubevents => ../driver/gcppubsubevents
+replace goforj.dev/events/driver/gcppubsubevents => ../driver/gcppubsubevents
 
-replace github.com/goforj/events/driver/kafkaevents => ../driver/kafkaevents
+replace goforj.dev/events/driver/kafkaevents => ../driver/kafkaevents
 
-replace github.com/goforj/events/driver/natsjetstreamevents => ../driver/natsjetstreamevents
+replace goforj.dev/events/driver/natsjetstreamevents => ../driver/natsjetstreamevents
 
-replace github.com/goforj/events/driver/natsevents => ../driver/natsevents
+replace goforj.dev/events/driver/natsevents => ../driver/natsevents
 
-replace github.com/goforj/events/driver/redisevents => ../driver/redisevents
+replace goforj.dev/events/driver/redisevents => ../driver/redisevents
 
-replace github.com/goforj/events/driver/snsevents => ../driver/snsevents
+replace goforj.dev/events/driver/snsevents => ../driver/snsevents
 
-replace github.com/goforj/events/eventstest => ../eventstest
+replace goforj.dev/events/eventstest => ../eventstest

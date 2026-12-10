@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 	"github.com/nats-io/nats.go"
 )
 

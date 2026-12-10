@@ -8,16 +8,16 @@ have different release boundaries.
 `scripts/published-modules.txt` is the dependency-ordered source of truth for
 the modules that receive tags. The current order is:
 
-1. `github.com/goforj/events/eventscore`
-2. `github.com/goforj/events`
-3. `github.com/goforj/events/eventstest`
-4. `github.com/goforj/events/eventsfake`
-5. `github.com/goforj/events/driver/gcppubsubevents`
-6. `github.com/goforj/events/driver/kafkaevents`
-7. `github.com/goforj/events/driver/natsevents`
-8. `github.com/goforj/events/driver/natsjetstreamevents`
-9. `github.com/goforj/events/driver/redisevents`
-10. `github.com/goforj/events/driver/snsevents`
+1. `goforj.dev/events/eventscore`
+2. `goforj.dev/events`
+3. `goforj.dev/events/eventstest`
+4. `goforj.dev/events/eventsfake`
+5. `goforj.dev/events/driver/gcppubsubevents`
+6. `goforj.dev/events/driver/kafkaevents`
+7. `goforj.dev/events/driver/natsevents`
+8. `goforj.dev/events/driver/natsjetstreamevents`
+9. `goforj.dev/events/driver/redisevents`
+10. `goforj.dev/events/driver/snsevents`
 
 Every published module must use the coordinated release version for sibling
 requirements and must not contain a `replace` directive. `go.work` supplies
@@ -34,9 +34,9 @@ mixing old and new tags across the module graph.
 
 These modules are workspace-only verification and documentation surfaces:
 
-- `github.com/goforj/events/docs`
-- `github.com/goforj/events/examples`
-- `github.com/goforj/events/integration`
+- `goforj.dev/events/docs`
+- `goforj.dev/events/examples`
+- `goforj.dev/events/integration`
 
 They do not receive release tags. They may use local replacements because they
 are not part of the downstream dependency contract.

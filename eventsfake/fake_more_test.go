@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/goforj/events"
-	"github.com/goforj/events/eventscore"
-	"github.com/goforj/events/eventstest"
+	"goforj.dev/events"
+	"goforj.dev/events/eventscore"
+	"goforj.dev/events/eventstest"
 )
 
 // TestFakeBusContract verifies the reusable fake satisfies the shared bus contract.

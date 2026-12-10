@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 	"github.com/segmentio/kafka-go"
 )
 

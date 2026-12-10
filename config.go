@@ -1,6 +1,6 @@
 package events
 
-import "github.com/goforj/events/eventscore"
+import "goforj.dev/events/eventscore"
 
 // Config configures root bus construction.
 // @group Config

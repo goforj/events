@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/events/driver/kafkaevents"
+	"goforj.dev/events/driver/kafkaevents"
 )
 
 // main keeps this generated example compile-checked.

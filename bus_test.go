@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 // TestNewDefaultsToSyncDriver verifies an unconfigured bus dispatches synchronously.

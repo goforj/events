@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 	"github.com/redis/go-redis/v9"
 )
 

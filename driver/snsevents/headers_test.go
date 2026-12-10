@@ -7,7 +7,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sqs/types"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 // TestCarrierHeaders exercises native string attributes without changing the message body.

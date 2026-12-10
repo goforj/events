@@ -3,7 +3,7 @@ package events
 import (
 	"context"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 // API is the root application-facing bus contract.

@@ -19,7 +19,7 @@ import (
 	snstypes "github.com/aws/aws-sdk-go-v2/service/sns/types"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	sqstypes "github.com/aws/aws-sdk-go-v2/service/sqs/types"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 var nextSubscriptionID atomic.Uint64

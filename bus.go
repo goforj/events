@@ -7,7 +7,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 // Bus is the root event bus implementation.

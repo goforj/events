@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 	"github.com/redis/go-redis/v9"
 )
 

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 type fakeTransport struct {

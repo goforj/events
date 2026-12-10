@@ -3,8 +3,8 @@
 package main
 
 import (
-	"github.com/goforj/events"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events"
+	"goforj.dev/events/eventscore"
 )
 
 // main keeps this generated example compile-checked.

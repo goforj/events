@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/events/driver/snsevents"
+	"goforj.dev/events/driver/snsevents"
 )
 
 // main keeps this generated example compile-checked.

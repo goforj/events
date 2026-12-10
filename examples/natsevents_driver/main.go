@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/events/driver/natsevents"
+	"goforj.dev/events/driver/natsevents"
 )
 
 // main keeps this generated example compile-checked.

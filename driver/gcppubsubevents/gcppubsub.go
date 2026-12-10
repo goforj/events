@@ -11,7 +11,7 @@ import (
 	"time"
 
 	gpubsub "cloud.google.com/go/pubsub"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"

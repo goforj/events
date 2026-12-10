@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/events/driver/gcppubsubevents"
+	"goforj.dev/events/driver/gcppubsubevents"
 )
 
 // main keeps this generated example compile-checked.

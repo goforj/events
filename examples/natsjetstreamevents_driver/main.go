@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/events/driver/natsjetstreamevents"
+	"goforj.dev/events/driver/natsjetstreamevents"
 )
 
 // main keeps this generated example compile-checked.

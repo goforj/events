@@ -12,7 +12,7 @@ import (
 
 	gpubsub "cloud.google.com/go/pubsub"
 	"cloud.google.com/go/pubsub/apiv1/pubsubpb"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"

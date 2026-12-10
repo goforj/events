@@ -535,7 +535,7 @@ func writeExampleMain(base, slug string, fd *FuncDoc, ex Example, importPath str
 		{re: regexp.MustCompile(`\bregexp\.`), imp: "regexp"},
 		{re: regexp.MustCompile(`\btime\.`), imp: "time"},
 		{re: regexp.MustCompile(`\bfilepath\.`), imp: "path/filepath"},
-		{re: regexp.MustCompile(`\beventscore\.`), imp: "github.com/goforj/events/eventscore"},
+		{re: regexp.MustCompile(`\beventscore\.`), imp: "goforj.dev/events/eventscore"},
 		{re: regexp.MustCompile(`\bjetstream\.`), imp: "github.com/nats-io/nats.go/jetstream"},
 	}
 	for _, mod := range modules {

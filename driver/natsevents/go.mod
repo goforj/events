@@ -1,9 +1,9 @@
-module github.com/goforj/events/driver/natsevents
+module goforj.dev/events/driver/natsevents
 
 go 1.26.0
 
 require (
-	github.com/goforj/events/eventscore v0.3.0
+	goforj.dev/events/eventscore v0.4.0
 	github.com/nats-io/nats-server/v2 v2.15.3
 	github.com/nats-io/nats.go v1.56.0
 )

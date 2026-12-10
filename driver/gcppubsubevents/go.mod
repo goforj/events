@@ -1,10 +1,10 @@
-module github.com/goforj/events/driver/gcppubsubevents
+module goforj.dev/events/driver/gcppubsubevents
 
 go 1.26.0
 
 require (
 	cloud.google.com/go/pubsub v1.52.0
-	github.com/goforj/events/eventscore v0.3.0
+	goforj.dev/events/eventscore v0.4.0
 	google.golang.org/api v0.316.0
 	google.golang.org/grpc v1.85.0
 )
