@@ -16,22 +16,22 @@ use (
 	./integration
 )
 
-replace goforj.dev/events v0.4.0 => .
+replace goforj.dev/events v0.4.1 => .
 
-replace goforj.dev/events/driver/gcppubsubevents v0.4.0 => ./driver/gcppubsubevents
+replace goforj.dev/events/driver/gcppubsubevents v0.4.1 => ./driver/gcppubsubevents
 
-replace goforj.dev/events/driver/kafkaevents v0.4.0 => ./driver/kafkaevents
+replace goforj.dev/events/driver/kafkaevents v0.4.1 => ./driver/kafkaevents
 
-replace goforj.dev/events/driver/natsevents v0.4.0 => ./driver/natsevents
+replace goforj.dev/events/driver/natsevents v0.4.1 => ./driver/natsevents
 
-replace goforj.dev/events/driver/natsjetstreamevents v0.4.0 => ./driver/natsjetstreamevents
+replace goforj.dev/events/driver/natsjetstreamevents v0.4.1 => ./driver/natsjetstreamevents
 
-replace goforj.dev/events/driver/redisevents v0.4.0 => ./driver/redisevents
+replace goforj.dev/events/driver/redisevents v0.4.1 => ./driver/redisevents
 
-replace goforj.dev/events/driver/snsevents v0.4.0 => ./driver/snsevents
+replace goforj.dev/events/driver/snsevents v0.4.1 => ./driver/snsevents
 
-replace goforj.dev/events/eventscore v0.4.0 => ./eventscore
+replace goforj.dev/events/eventscore v0.4.1 => ./eventscore
 
-replace goforj.dev/events/eventsfake v0.4.0 => ./eventsfake
+replace goforj.dev/events/eventsfake v0.4.1 => ./eventsfake
 
-replace goforj.dev/events/eventstest v0.4.0 => ./eventstest
+replace goforj.dev/events/eventstest v0.4.1 => ./eventstest

@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/segmentio/kafka-go v0.4.51
-	goforj.dev/events/eventscore v0.4.0
+	goforj.dev/events/eventscore v0.4.1
 )
 
 require (
