@@ -1,0 +1,6 @@
+goforj.dev/events v0.4.0 h1:vMUD2vGNmu8E9e8e0vV2cudRcMoP+ySDckdWcf5USiU=
+goforj.dev/events v0.4.0/go.mod h1:gSINpoo5QtXk8/hx+pNOexXWecft/jJxFScNaWjpxLk=
+goforj.dev/events/eventscore v0.4.0 h1:cLoJmnGYiPmSLep4ueH2CuD5oYS2PK5vtl2cPrFQtVE=
+goforj.dev/events/eventscore v0.4.0/go.mod h1:HsE6xbCbhNaBNofPvHY2Kom0jzINH3duPWCg/UjrQ24=
+goforj.dev/events/eventstest v0.4.0 h1:MItKEavS0+d9JOfm547/HLQjvor4K1vwDJs0sYonpEk=
+goforj.dev/events/eventstest v0.4.0/go.mod h1:oE2Ft265IdN7TO9z78h9HK2dz/DPJ5oNwYUILv9Z4bQ=
