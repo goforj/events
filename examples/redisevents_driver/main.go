@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/events/driver/redisevents"
+	"goforj.dev/events/driver/redisevents"
 )
 
 // main keeps this generated example compile-checked.

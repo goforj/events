@@ -3,8 +3,8 @@ package root
 import (
 	"testing"
 
-	"github.com/goforj/events"
-	"github.com/goforj/events/eventstest"
+	"goforj.dev/events"
+	"goforj.dev/events/eventstest"
 )
 
 // TestNullIntegrationPublishIsNoop verifies the root null bus never delivers published events.

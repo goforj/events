@@ -5,10 +5,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/goforj/events/driver/redisevents"
-	"github.com/goforj/events/eventscore"
-	"github.com/goforj/events/integration/scenario"
-	"github.com/goforj/events/integration/testenv"
+	"goforj.dev/events/driver/redisevents"
+	"goforj.dev/events/eventscore"
+	"goforj.dev/events/integration/scenario"
+	"goforj.dev/events/integration/testenv"
 )
 
 // TestRedisDriverIntegration runs the shared driver contract against the Redis test server.

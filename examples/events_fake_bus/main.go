@@ -5,7 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/events"
+	"goforj.dev/events"
 )
 
 // main keeps this generated example compile-checked.

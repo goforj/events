@@ -11,7 +11,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sns"
 	"github.com/aws/aws-sdk-go-v2/service/sns/types"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 // TestDriverConstant verifies the SNS registry identifier remains stable.

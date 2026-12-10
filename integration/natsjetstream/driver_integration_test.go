@@ -5,10 +5,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/goforj/events/driver/natsjetstreamevents"
-	"github.com/goforj/events/eventscore"
-	"github.com/goforj/events/integration/scenario"
-	"github.com/goforj/events/integration/testenv"
+	"goforj.dev/events/driver/natsjetstreamevents"
+	"goforj.dev/events/eventscore"
+	"goforj.dev/events/integration/scenario"
+	"goforj.dev/events/integration/testenv"
 )
 
 // TestNATSJetStreamDriverIntegration runs the shared driver contract against JetStream.

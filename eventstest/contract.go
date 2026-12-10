@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/goforj/events"
+	"goforj.dev/events"
 )
 
 // Factory constructs a bus for the shared contract suite.

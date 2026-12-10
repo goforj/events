@@ -1,5 +1,5 @@
-module github.com/goforj/events
+module goforj.dev/events
 
 go 1.24.0
 
-require github.com/goforj/events/eventscore v0.3.0
+require goforj.dev/events/eventscore v0.4.1

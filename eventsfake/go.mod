@@ -1,9 +1,9 @@
-module github.com/goforj/events/eventsfake
+module goforj.dev/events/eventsfake
 
 go 1.24.0
 
 require (
-	github.com/goforj/events v0.3.0
-	github.com/goforj/events/eventscore v0.3.0
-	github.com/goforj/events/eventstest v0.3.0
+	goforj.dev/events v0.4.1
+	goforj.dev/events/eventscore v0.4.1
+	goforj.dev/events/eventstest v0.4.1
 )

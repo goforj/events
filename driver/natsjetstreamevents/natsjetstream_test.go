@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/events/eventscore"
 	"github.com/nats-io/nats-server/v2/server"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
+	"goforj.dev/events/eventscore"
 )
 
 // TestNewRequiresURLOrConn verifies JetStream construction requires a URL or injected connection.

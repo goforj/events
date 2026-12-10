@@ -3,7 +3,7 @@ package eventstest
 import (
 	"testing"
 
-	"github.com/goforj/events"
+	"goforj.dev/events"
 )
 
 // TestRunBusContract verifies the contract harness accepts a conforming synchronous bus.

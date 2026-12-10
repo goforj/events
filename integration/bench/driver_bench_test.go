@@ -9,15 +9,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/events"
-	"github.com/goforj/events/driver/gcppubsubevents"
-	"github.com/goforj/events/driver/kafkaevents"
-	"github.com/goforj/events/driver/natsevents"
-	"github.com/goforj/events/driver/natsjetstreamevents"
-	"github.com/goforj/events/driver/redisevents"
-	"github.com/goforj/events/driver/snsevents"
-	"github.com/goforj/events/eventscore"
-	"github.com/goforj/events/integration/testenv"
+	"goforj.dev/events"
+	"goforj.dev/events/driver/gcppubsubevents"
+	"goforj.dev/events/driver/kafkaevents"
+	"goforj.dev/events/driver/natsevents"
+	"goforj.dev/events/driver/natsjetstreamevents"
+	"goforj.dev/events/driver/redisevents"
+	"goforj.dev/events/driver/snsevents"
+	"goforj.dev/events/eventscore"
+	"goforj.dev/events/integration/testenv"
 )
 
 type benchFixture struct {

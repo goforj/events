@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-    <a href="https://pkg.go.dev/github.com/goforj/events"><img src="https://pkg.go.dev/badge/github.com/goforj/events.svg" alt="Go Reference"></a>
+    <a href="https://pkg.go.dev/goforj.dev/events"><img src="https://pkg.go.dev/badge/goforj.dev/events.svg" alt="Go Reference"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
     <a href="https://github.com/goforj/events/actions"><img src="https://github.com/goforj/events/actions/workflows/test.yml/badge.svg" alt="Go Test"></a>
     <a href="https://golang.org"><img src="https://img.shields.io/badge/go-1.24%2F1.25%2F1.26+-blue?logo=go" alt="Go version"></a>
@@ -41,7 +41,7 @@ It lets applications publish and subscribe to events using normal Go types, with
 ## Installation
 
 ```bash
-go get github.com/goforj/events
+go get goforj.dev/events
 ```
 
 ## Go compatibility
@@ -64,7 +64,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/goforj/events"
+	"goforj.dev/events"
 )
 
 // UserCreated carries the identifier needed by subscribers.
@@ -110,12 +110,12 @@ func (UserCreated) Topic() string { return "users.created" }
 Optional distributed backends are separate modules. Keep dependencies lean and install only what you use:
 
 ```bash
-go get github.com/goforj/events/driver/natsevents
-go get github.com/goforj/events/driver/redisevents
-go get github.com/goforj/events/driver/kafkaevents
-go get github.com/goforj/events/driver/natsjetstreamevents
-go get github.com/goforj/events/driver/gcppubsubevents
-go get github.com/goforj/events/driver/snsevents
+go get goforj.dev/events/driver/natsevents
+go get goforj.dev/events/driver/redisevents
+go get goforj.dev/events/driver/kafkaevents
+go get goforj.dev/events/driver/natsjetstreamevents
+go get goforj.dev/events/driver/gcppubsubevents
+go get goforj.dev/events/driver/snsevents
 ```
 
 ## Drivers
@@ -146,13 +146,13 @@ package main
 import (
 	"context"
 
-	"github.com/goforj/events"
-	"github.com/goforj/events/driver/gcppubsubevents"
-	"github.com/goforj/events/driver/kafkaevents"
-	"github.com/goforj/events/driver/natsjetstreamevents"
-	"github.com/goforj/events/driver/natsevents"
-	"github.com/goforj/events/driver/redisevents"
-	"github.com/goforj/events/driver/snsevents"
+	"goforj.dev/events"
+	"goforj.dev/events/driver/gcppubsubevents"
+	"goforj.dev/events/driver/kafkaevents"
+	"goforj.dev/events/driver/natsjetstreamevents"
+	"goforj.dev/events/driver/natsevents"
+	"goforj.dev/events/driver/redisevents"
+	"goforj.dev/events/driver/snsevents"
 )
 
 func main() {

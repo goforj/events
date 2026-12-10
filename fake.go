@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/eventscore"
 )
 
 // Record captures one published event observed by a Fake bus.

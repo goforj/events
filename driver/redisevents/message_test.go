@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/events/eventscore"
 	"github.com/redis/go-redis/v9"
+	"goforj.dev/events/eventscore"
 )
 
 // TestRawMessageCompatibility preserves arbitrary binary bytes when framing is not explicitly enabled.

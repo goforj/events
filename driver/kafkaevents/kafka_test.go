@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/events/eventscore"
 	"github.com/segmentio/kafka-go"
+	"goforj.dev/events/eventscore"
 )
 
 // TestNewRequiresBrokers verifies Kafka construction rejects an empty broker list.

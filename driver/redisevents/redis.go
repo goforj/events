@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/goforj/events/eventscore"
 	"github.com/redis/go-redis/v9"
+	"goforj.dev/events/eventscore"
 )
 
 const (

@@ -48,8 +48,8 @@ else
 fi
 
 canonical_version="$(awk '
-  $1 == "require" && $2 == "github.com/goforj/events/eventscore" { print $3 }
-  $1 == "github.com/goforj/events/eventscore" && $2 ~ /^v/ { print $2 }
+  $1 == "require" && $2 == "goforj.dev/events/eventscore" { print $3 }
+  $1 == "goforj.dev/events/eventscore" && $2 ~ /^v/ { print $2 }
 ' go.mod)"
 canonical_valid=1
 
@@ -87,9 +87,9 @@ for dir in "${published_modules[@]}"; do
   fi
 
   if [[ "$dir" == "." ]]; then
-    expected_path="github.com/goforj/events"
+    expected_path="goforj.dev/events"
   else
-    expected_path="github.com/goforj/events/$dir"
+    expected_path="goforj.dev/events/$dir"
   fi
 
   actual_path="$(awk '$1 == "module" { print $2; exit }' "$modfile")"
@@ -105,7 +105,7 @@ for dir in "${published_modules[@]}"; do
 
   if ! awk -v version="$canonical_version" -v enforce="$canonical_valid" '
     function sibling(path) {
-      return path == "github.com/goforj/events" || path ~ /^github[.]com\/goforj\/events\//
+      return path == "goforj.dev/events" || path ~ /^goforj[.]dev\/events\//
     }
     function check(path, required) {
       if (required == "v0.0.0") {
@@ -157,10 +157,10 @@ fi
 if [[ "$canonical_valid" -eq 1 ]]; then
   for dir in "${published_modules[@]}"; do
     if [[ "$dir" == "." ]]; then
-      module_path="github.com/goforj/events"
+      module_path="goforj.dev/events"
       workspace_path="."
     else
-      module_path="github.com/goforj/events/$dir"
+      module_path="goforj.dev/events/$dir"
       workspace_path="./$dir"
     fi
 

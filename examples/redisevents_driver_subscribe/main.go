@@ -5,8 +5,8 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/events/driver/redisevents"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events/driver/redisevents"
+	"goforj.dev/events/eventscore"
 )
 
 // main keeps this generated example compile-checked.

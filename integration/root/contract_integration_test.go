@@ -3,8 +3,8 @@ package root
 import (
 	"testing"
 
-	"github.com/goforj/events"
-	"github.com/goforj/events/eventstest"
+	"goforj.dev/events"
+	"goforj.dev/events/eventstest"
 )
 
 // TestSyncContractIntegration runs the shared delivery contract against the synchronous root bus.

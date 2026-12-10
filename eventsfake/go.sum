@@ -1,6 +1,6 @@
-github.com/goforj/events v0.3.0 h1:qKhrdBsjv1kRbR4LtsqdSFBFeywOA9ca1OmLorqayHU=
-github.com/goforj/events v0.3.0/go.mod h1:7xYAnKs/x6+Y2XQK5UKA3kOWb+My6qpHzOu3Nq/Mwog=
-github.com/goforj/events/eventscore v0.3.0 h1:GuysCzi/XqMluVTuyyF1RbPrUQ5Z4kCWEPabqHXZiQU=
-github.com/goforj/events/eventscore v0.3.0/go.mod h1:1yO6x8Ior7p4UCIckJmKZ9/TcFUEKVOwBP6MT9oEbcM=
-github.com/goforj/events/eventstest v0.3.0 h1:OSlbPne175YtoguHR5rO9507MIcBfh9vgMwV022RwBk=
-github.com/goforj/events/eventstest v0.3.0/go.mod h1:vWgpaoS+ILkZgCdxK3XhXejt8bKyXUsK30wypEdS+Dw=
+goforj.dev/events v0.4.1 h1:MaFHcENERl6RQpVaKs6sx/Snq7X9+Y0zSFHzhggPyHg=
+goforj.dev/events v0.4.1/go.mod h1:VyE3C+LBn5BX5FzbiUc7FCN6b+GuH1ZyhOMFSugPZOE=
+goforj.dev/events/eventscore v0.4.1 h1:S2oJQ+wt5E86hbfjsQp/yeiJ5L5FazaBJ6LrBGV1e7g=
+goforj.dev/events/eventscore v0.4.1/go.mod h1:HsE6xbCbhNaBNofPvHY2Kom0jzINH3duPWCg/UjrQ24=
+goforj.dev/events/eventstest v0.4.1 h1:49VgdO8/lktJDya4ZHTdIHKKhWFi7ANgveO5UwUqxrU=
+goforj.dev/events/eventstest v0.4.1/go.mod h1:HyH9R9YoEuhz/TwziF26i5UZ1YyJPsd17i8/U4a+rN0=

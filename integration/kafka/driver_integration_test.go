@@ -5,10 +5,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/goforj/events/driver/kafkaevents"
-	"github.com/goforj/events/eventscore"
-	"github.com/goforj/events/integration/scenario"
-	"github.com/goforj/events/integration/testenv"
+	"goforj.dev/events/driver/kafkaevents"
+	"goforj.dev/events/eventscore"
+	"goforj.dev/events/integration/scenario"
+	"goforj.dev/events/integration/testenv"
 )
 
 // TestKafkaDriverIntegration runs the shared driver contract against the Kafka test broker.

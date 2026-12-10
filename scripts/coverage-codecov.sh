@@ -27,7 +27,7 @@ run_cover() {
 
 run_integration_cover() {
   out="$1"
-  coverpkg="github.com/goforj/events,github.com/goforj/events/driver/gcppubsubevents,github.com/goforj/events/driver/kafkaevents,github.com/goforj/events/driver/natsjetstreamevents,github.com/goforj/events/driver/natsevents,github.com/goforj/events/driver/redisevents,github.com/goforj/events/driver/snsevents"
+  coverpkg="goforj.dev/events,goforj.dev/events/driver/gcppubsubevents,goforj.dev/events/driver/kafkaevents,goforj.dev/events/driver/natsjetstreamevents,goforj.dev/events/driver/natsevents,goforj.dev/events/driver/redisevents,goforj.dev/events/driver/snsevents"
   (cd integration && go test ./root ./all -coverpkg="${coverpkg}" -coverprofile="${out}")
 }
 

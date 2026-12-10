@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/goforj/events"
-	"github.com/goforj/events/eventscore"
+	"goforj.dev/events"
+	"goforj.dev/events/eventscore"
 )
 
 // Record captures one published event observed by the fake.
