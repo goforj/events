@@ -326,3 +326,34 @@ func TestCancelDuringReconnect(t *testing.T) {
 		t.Fatal("dial did not stop on shutdown")
 	}
 }
+
+// TestCloseCancelsPublisher prevents a blocked publish from resuming after shutdown.
+func TestCloseCancelsPublisher(t *testing.T) {
+	pool := &redis.Pool{}
+	defer pool.Close()
+	started := make(chan struct{})
+	pool.DialContext = func(ctx context.Context) (redis.Conn, error) {
+		close(started)
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- d.Publish(ctx, eventscore.Message{Topic: "orders"}) }()
+	select {
+	case <-started:
+	case <-ctx.Done():
+		t.Fatal("publisher did not start dialing")
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("publish after close: %v", err)
+	}
+}

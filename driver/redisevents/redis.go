@@ -96,6 +96,11 @@ func newPool(addr string) *redis.Pool {
 
 // command never replays a publish after an ambiguous response.
 func (d *Driver) command(ctx context.Context, cmd string, args ...any) error {
+	// Closing an injected pool would interrupt other users. Cancel only this driver's operations.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := context.AfterFunc(d.lifetime, cancel)
+	defer stop()
 	if err := d.lifetime.Err(); err != nil {
 		return err
 	}
