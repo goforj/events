@@ -3,11 +3,12 @@ package redisevents
 import (
 	"context"
 	"errors"
+	"github.com/gomodule/redigo/redis"
 	"testing"
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/redis/go-redis/v9"
+
 	"goforj.dev/events/eventscore"
 )
 
@@ -38,31 +39,53 @@ func TestNewWithAddr(t *testing.T) {
 	_ = driver.Close()
 }
 
-// TestRedisClientOptionsPreserveConnectionDefaults verifies dependency upgrades do not change event transport behavior.
-func TestRedisClientOptionsPreserveConnectionDefaults(t *testing.T) {
-	options := redisClientOptions("127.0.0.1:6379")
-	if options.ReadTimeout != redisReadTimeout || options.WriteTimeout != redisWriteTimeout {
-		t.Fatalf("timeouts = %v/%v, want %v/%v", options.ReadTimeout, options.WriteTimeout, redisReadTimeout, redisWriteTimeout)
+// TestInvalidPool rejects a connection source that cannot subscribe.
+func TestInvalidPool(t *testing.T) {
+	if _, err := New(Config{Client: &redis.Pool{}}); err == nil {
+		t.Fatal("expected missing dialer error")
 	}
-	if options.MinRetryBackoff != redisMinRetryBackoff || options.MaxRetryBackoff != redisMaxRetryBackoff {
-		t.Fatalf("retry backoff = %v/%v, want %v/%v", options.MinRetryBackoff, options.MaxRetryBackoff, redisMinRetryBackoff, redisMaxRetryBackoff)
+}
+
+// TestReconnect verifies that subscriptions recover without replaying missed messages.
+func TestReconnect(t *testing.T) {
+	srv := startMiniRedis(t)
+	d, err := New(Config{Addr: srv.Addr()})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if options.Dialer == nil {
-		t.Fatal("expected the compatibility dialer")
+	defer d.Close()
+	got := make(chan struct{}, 1)
+	sub, err := d.Subscribe(t.Context(), "orders", func(context.Context, eventscore.Message) error {
+		select {
+		case got <- struct{}{}:
+		default:
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if dialer := redisNetworkDialer(options); dialer.KeepAlive != redisKeepAlive {
-		t.Fatalf("keepalive = %v, want %v", dialer.KeepAlive, redisKeepAlive)
+	defer sub.Close()
+	srv.Close()
+	if err := srv.Restart(); err != nil {
+		t.Fatal(err)
 	}
-	if options.Addr != "127.0.0.1:6379" {
-		t.Fatalf("address = %q, want %q", options.Addr, "127.0.0.1:6379")
+	for end := time.Now().Add(3 * time.Second); time.Now().Before(end); {
+		srv.Publish("orders", "ok")
+		select {
+		case <-got:
+			return
+		case <-time.After(10 * time.Millisecond):
+		}
 	}
+	t.Fatal("subscription did not recover")
 }
 
 // TestNewWithClient verifies injected Redis clients bypass address validation.
 func TestNewWithClient(t *testing.T) {
 	srv := startMiniRedis(t)
 
-	client := redis.NewClient(&redis.Options{Addr: srv.Addr()})
+	client := newPool(srv.Addr())
 	t.Cleanup(func() { _ = client.Close() })
 
 	driver, err := New(Config{Client: client})

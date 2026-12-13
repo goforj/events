@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/redis/go-redis/v9"
 	"goforj.dev/events/eventscore"
 )
 
@@ -63,7 +62,7 @@ func TestMessageHeadersRequireOptIn(t *testing.T) {
 		for _, enabled := range []bool{false, true} {
 			cfg := Config{Addr: "127.0.0.1:1", EnableHeaders: enabled}
 			if injected {
-				cfg.Client = redis.NewClient(&redis.Options{Addr: cfg.Addr})
+				cfg.Client = newPool(cfg.Addr)
 			}
 			driver, err := New(cfg)
 			if err != nil {
