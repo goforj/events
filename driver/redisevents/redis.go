@@ -3,7 +3,6 @@ package redisevents
 import (
 	"context"
 	"errors"
-
 	"time"
 
 	"github.com/gomodule/redigo/redis"
@@ -82,9 +81,17 @@ func New(cfg Config) (*Driver, error) {
 
 // newPool bounds command latency while keeping idle subscribers connected.
 func newPool(addr string) *redis.Pool {
-	return &redis.Pool{MaxIdle: 8, IdleTimeout: time.Minute, DialContext: func(ctx context.Context) (redis.Conn, error) {
-		return redis.DialContext(ctx, "tcp", addr, redis.DialConnectTimeout(5*time.Second), redis.DialReadTimeout(redisReadTimeout), redis.DialWriteTimeout(redisWriteTimeout), redis.DialKeepAlive(redisKeepAlive))
-	}}
+	return &redis.Pool{
+		MaxIdle: 8, MaxActive: 64, Wait: true, IdleTimeout: time.Minute,
+		DialContext: func(ctx context.Context) (redis.Conn, error) {
+			return redis.DialContext(ctx, "tcp", addr,
+				redis.DialConnectTimeout(5*time.Second),
+				redis.DialReadTimeout(redisReadTimeout),
+				redis.DialWriteTimeout(redisWriteTimeout),
+				redis.DialKeepAlive(redisKeepAlive),
+			)
+		},
+	}
 }
 
 // command never replays a publish after an ambiguous response.
@@ -196,7 +203,6 @@ func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore
 				delay = min(delay*2, redisMaxRetryBackoff)
 			}
 		}
-
 	}()
 	return &subscription{cancel: cancel}, nil
 }

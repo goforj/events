@@ -40,8 +40,6 @@ updates:
         update-types: [minor, patch]
     # Remove these limits when the module minimum is deliberately migrated.
     ignore:
-      - dependency-name: github.com/redis/go-redis/v9
-        versions: [">=9.23.0"] # Requires Go 1.26.
       - dependency-name: golang.org/x/sys
         versions: [">=0.42.0"] # Requires Go 1.25 or newer.
   - package-ecosystem: gomod

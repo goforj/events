@@ -3,12 +3,11 @@ package redisevents
 import (
 	"context"
 	"errors"
-	"github.com/gomodule/redigo/redis"
 	"testing"
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-
+	"github.com/gomodule/redigo/redis"
 	"goforj.dev/events/eventscore"
 )
 
@@ -219,4 +218,111 @@ func startMiniRedis(t *testing.T) *miniredis.Miniredis {
 	}
 	t.Cleanup(srv.Close)
 	return srv
+}
+
+// TestCloseLeavesInjectedPoolUsable ensures driver shutdown does not close a shared application pool.
+func TestCloseLeavesInjectedPoolUsable(t *testing.T) {
+	srv := startMiniRedis(t)
+	pool := newPool(srv.Addr())
+	defer pool.Close()
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sub, err := d.Subscribe(t.Context(), "orders", func(context.Context, eventscore.Message) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Ready(t.Context()); !errors.Is(err, context.Canceled) {
+		t.Fatalf("closed driver: %v", err)
+	}
+	if _, err := d.Subscribe(t.Context(), "other", func(context.Context, eventscore.Message) error { return nil }); !errors.Is(err, context.Canceled) {
+		t.Fatalf("closed subscribe: %v", err)
+	}
+	c := pool.Get()
+	defer c.Close()
+	if _, err := c.Do("PING"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestSubscribeFailures verifies connection and acknowledgement errors reach the caller.
+func TestSubscribeFailures(t *testing.T) {
+	failed := errors.New("dial unavailable")
+	pool := &redis.Pool{Dial: func() (redis.Conn, error) { return nil, failed }}
+	defer pool.Close()
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	h := func(context.Context, eventscore.Message) error { return nil }
+	if _, err := d.Subscribe(nil, "orders", nil); err == nil {
+		t.Fatal("accepted missing handler")
+	}
+	if err := d.Ready(nil); !errors.Is(err, failed) {
+		t.Fatalf("Ready: %v", err)
+	}
+	if _, err := d.Subscribe(t.Context(), "orders", h); !errors.Is(err, failed) {
+		t.Fatalf("Subscribe: %v", err)
+	}
+	srv := startMiniRedis(t)
+	srv.RequireAuth("required")
+	protected, err := New(Config{Addr: srv.Addr()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer protected.Close()
+	if _, err := protected.Subscribe(t.Context(), "orders", h); err == nil {
+		t.Fatal("subscription returned without acknowledgement")
+	}
+}
+
+// TestCancelDuringReconnect verifies driver shutdown terminates the backoff loop.
+func TestCancelDuringReconnect(t *testing.T) {
+	srv := startMiniRedis(t)
+	pool := newPool(srv.Addr())
+	defer pool.Close()
+	dial := pool.DialContext
+	attempts := 0
+	reconnecting := make(chan struct{})
+	stopped := make(chan struct{})
+	pool.DialContext = func(ctx context.Context) (redis.Conn, error) {
+		attempts++
+		if attempts == 3 {
+			close(reconnecting)
+			<-ctx.Done()
+			close(stopped)
+			return nil, ctx.Err()
+		}
+		return dial(ctx)
+	}
+	driver, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer driver.Close()
+	sub, err := driver.Subscribe(t.Context(), "orders", func(context.Context, eventscore.Message) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	srv.Close()
+	select {
+	case <-reconnecting:
+	case <-time.After(3 * time.Second):
+		t.Fatal("missing reconnect")
+	}
+	if err := driver.Close(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-stopped:
+	case <-time.After(3 * time.Second):
+		t.Fatal("dial did not stop on shutdown")
+	}
 }
