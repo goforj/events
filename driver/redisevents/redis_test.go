@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/redis/go-redis/v9"
+	"github.com/gomodule/redigo/redis"
 	"goforj.dev/events/eventscore"
 )
 
@@ -38,31 +38,53 @@ func TestNewWithAddr(t *testing.T) {
 	_ = driver.Close()
 }
 
-// TestRedisClientOptionsPreserveConnectionDefaults verifies dependency upgrades do not change event transport behavior.
-func TestRedisClientOptionsPreserveConnectionDefaults(t *testing.T) {
-	options := redisClientOptions("127.0.0.1:6379")
-	if options.ReadTimeout != redisReadTimeout || options.WriteTimeout != redisWriteTimeout {
-		t.Fatalf("timeouts = %v/%v, want %v/%v", options.ReadTimeout, options.WriteTimeout, redisReadTimeout, redisWriteTimeout)
+// TestInvalidPool rejects a connection source that cannot subscribe.
+func TestInvalidPool(t *testing.T) {
+	if _, err := New(Config{Client: &redis.Pool{}}); err == nil {
+		t.Fatal("expected missing dialer error")
 	}
-	if options.MinRetryBackoff != redisMinRetryBackoff || options.MaxRetryBackoff != redisMaxRetryBackoff {
-		t.Fatalf("retry backoff = %v/%v, want %v/%v", options.MinRetryBackoff, options.MaxRetryBackoff, redisMinRetryBackoff, redisMaxRetryBackoff)
+}
+
+// TestReconnect verifies that subscriptions recover without replaying missed messages.
+func TestReconnect(t *testing.T) {
+	srv := startMiniRedis(t)
+	d, err := New(Config{Addr: srv.Addr()})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if options.Dialer == nil {
-		t.Fatal("expected the compatibility dialer")
+	defer d.Close()
+	got := make(chan struct{}, 1)
+	sub, err := d.Subscribe(t.Context(), "orders", func(context.Context, eventscore.Message) error {
+		select {
+		case got <- struct{}{}:
+		default:
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if dialer := redisNetworkDialer(options); dialer.KeepAlive != redisKeepAlive {
-		t.Fatalf("keepalive = %v, want %v", dialer.KeepAlive, redisKeepAlive)
+	defer sub.Close()
+	srv.Close()
+	if err := srv.Restart(); err != nil {
+		t.Fatal(err)
 	}
-	if options.Addr != "127.0.0.1:6379" {
-		t.Fatalf("address = %q, want %q", options.Addr, "127.0.0.1:6379")
+	for end := time.Now().Add(3 * time.Second); time.Now().Before(end); {
+		srv.Publish("orders", "ok")
+		select {
+		case <-got:
+			return
+		case <-time.After(10 * time.Millisecond):
+		}
 	}
+	t.Fatal("subscription did not recover")
 }
 
 // TestNewWithClient verifies injected Redis clients bypass address validation.
 func TestNewWithClient(t *testing.T) {
 	srv := startMiniRedis(t)
 
-	client := redis.NewClient(&redis.Options{Addr: srv.Addr()})
+	client := newPool(srv.Addr())
 	t.Cleanup(func() { _ = client.Close() })
 
 	driver, err := New(Config{Client: client})
@@ -196,4 +218,142 @@ func startMiniRedis(t *testing.T) *miniredis.Miniredis {
 	}
 	t.Cleanup(srv.Close)
 	return srv
+}
+
+// TestCloseLeavesInjectedPoolUsable ensures driver shutdown does not close a shared application pool.
+func TestCloseLeavesInjectedPoolUsable(t *testing.T) {
+	srv := startMiniRedis(t)
+	pool := newPool(srv.Addr())
+	defer pool.Close()
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sub, err := d.Subscribe(t.Context(), "orders", func(context.Context, eventscore.Message) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Ready(t.Context()); !errors.Is(err, context.Canceled) {
+		t.Fatalf("closed driver: %v", err)
+	}
+	if _, err := d.Subscribe(t.Context(), "other", func(context.Context, eventscore.Message) error { return nil }); !errors.Is(err, context.Canceled) {
+		t.Fatalf("closed subscribe: %v", err)
+	}
+	c := pool.Get()
+	defer c.Close()
+	if _, err := c.Do("PING"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestSubscribeFailures verifies connection and acknowledgement errors reach the caller.
+func TestSubscribeFailures(t *testing.T) {
+	failed := errors.New("dial unavailable")
+	pool := &redis.Pool{Dial: func() (redis.Conn, error) { return nil, failed }}
+	defer pool.Close()
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	h := func(context.Context, eventscore.Message) error { return nil }
+	if _, err := d.Subscribe(nil, "orders", nil); err == nil {
+		t.Fatal("accepted missing handler")
+	}
+	if err := d.Ready(nil); !errors.Is(err, failed) {
+		t.Fatalf("Ready: %v", err)
+	}
+	if _, err := d.Subscribe(t.Context(), "orders", h); !errors.Is(err, failed) {
+		t.Fatalf("Subscribe: %v", err)
+	}
+	srv := startMiniRedis(t)
+	srv.RequireAuth("required")
+	protected, err := New(Config{Addr: srv.Addr()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer protected.Close()
+	if _, err := protected.Subscribe(t.Context(), "orders", h); err == nil {
+		t.Fatal("subscription returned without acknowledgement")
+	}
+}
+
+// TestCancelDuringReconnect verifies driver shutdown terminates the backoff loop.
+func TestCancelDuringReconnect(t *testing.T) {
+	srv := startMiniRedis(t)
+	pool := newPool(srv.Addr())
+	defer pool.Close()
+	dial := pool.DialContext
+	attempts := 0
+	reconnecting := make(chan struct{})
+	stopped := make(chan struct{})
+	pool.DialContext = func(ctx context.Context) (redis.Conn, error) {
+		attempts++
+		if attempts == 3 {
+			close(reconnecting)
+			<-ctx.Done()
+			close(stopped)
+			return nil, ctx.Err()
+		}
+		return dial(ctx)
+	}
+	driver, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer driver.Close()
+	sub, err := driver.Subscribe(t.Context(), "orders", func(context.Context, eventscore.Message) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	srv.Close()
+	select {
+	case <-reconnecting:
+	case <-time.After(3 * time.Second):
+		t.Fatal("missing reconnect")
+	}
+	if err := driver.Close(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-stopped:
+	case <-time.After(3 * time.Second):
+		t.Fatal("dial did not stop on shutdown")
+	}
+}
+
+// TestCloseCancelsPublisher prevents a blocked publish from resuming after shutdown.
+func TestCloseCancelsPublisher(t *testing.T) {
+	pool := &redis.Pool{}
+	defer pool.Close()
+	started := make(chan struct{})
+	pool.DialContext = func(ctx context.Context) (redis.Conn, error) {
+		close(started)
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- d.Publish(ctx, eventscore.Message{Topic: "orders"}) }()
+	select {
+	case <-started:
+	case <-ctx.Done():
+		t.Fatal("publisher did not start dialing")
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("publish after close: %v", err)
+	}
 }

@@ -3,11 +3,9 @@ package redisevents
 import (
 	"context"
 	"errors"
-	"net"
-	"sync"
 	"time"
 
-	"github.com/redis/go-redis/v9"
+	"github.com/gomodule/redigo/redis"
 	"goforj.dev/events/eventscore"
 )
 
@@ -28,7 +26,10 @@ const (
 //	fmt.Println(driver == nil)
 //	// true
 type Driver struct {
-	client        *redis.Client
+	client        *redis.Pool
+	lifetime      context.Context
+	stop          context.CancelFunc
+	owned         bool
 	enableHeaders bool
 }
 
@@ -49,8 +50,9 @@ type Driver struct {
 //	}
 //	_ = cfg
 type Config struct {
-	Addr   string
-	Client *redis.Client
+	Addr string
+	// Client supplies a caller-owned pool. Subscriptions use its dialer for dedicated connections.
+	Client *redis.Pool
 	// EnableHeaders opts into versioned header framing and decoding, reserving the metadata prefix on these channels.
 	// Enable it on subscribers before publishing headers. The default preserves every raw payload byte.
 	EnableHeaders bool
@@ -64,44 +66,51 @@ type Config struct {
 //	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
 //	_ = driver
 func New(cfg Config) (*Driver, error) {
-	if cfg.Client != nil {
-		return &Driver{client: cfg.Client, enableHeaders: cfg.EnableHeaders}, nil
+	owned := cfg.Client == nil
+	if owned {
+		if cfg.Addr == "" {
+			return nil, errors.New("redisevents: Addr is required")
+		}
+		cfg.Client = newPool(cfg.Addr)
+	} else if cfg.Client.DialContext == nil && cfg.Client.Dial == nil {
+		return nil, errors.New("redisevents: client needs a dialer")
 	}
-	if cfg.Addr == "" {
-		return nil, errors.New("redisevents: Addr is required")
-	}
-	return &Driver{
-		client:        redis.NewClient(redisClientOptions(cfg.Addr)),
-		enableHeaders: cfg.EnableHeaders,
-	}, nil
+	lifetime, stop := context.WithCancel(context.Background())
+	return &Driver{client: cfg.Client, owned: owned, lifetime: lifetime, stop: stop, enableHeaders: cfg.EnableHeaders}, nil
 }
 
-// redisClientOptions preserves the established connection behavior when upstream defaults change.
-func redisClientOptions(addr string) *redis.Options {
-	options := &redis.Options{
-		Addr:            addr,
-		ReadTimeout:     redisReadTimeout,
-		WriteTimeout:    redisWriteTimeout,
-		MinRetryBackoff: redisMinRetryBackoff,
-		MaxRetryBackoff: redisMaxRetryBackoff,
-	}
-	options.Dialer = redisDialer(options)
-	return options
-}
-
-// redisDialer retains the keepalive policy used by earlier go-redis releases.
-func redisDialer(options *redis.Options) func(context.Context, string, string) (net.Conn, error) {
-	return func(ctx context.Context, network, addr string) (net.Conn, error) {
-		return redisNetworkDialer(options).DialContext(ctx, network, addr)
+// newPool bounds command latency while keeping idle subscribers connected.
+func newPool(addr string) *redis.Pool {
+	return &redis.Pool{
+		MaxIdle: 8, MaxActive: 64, Wait: true, IdleTimeout: time.Minute,
+		DialContext: func(ctx context.Context) (redis.Conn, error) {
+			return redis.DialContext(ctx, "tcp", addr,
+				redis.DialConnectTimeout(5*time.Second),
+				redis.DialReadTimeout(redisReadTimeout),
+				redis.DialWriteTimeout(redisWriteTimeout),
+				redis.DialKeepAlive(redisKeepAlive),
+			)
+		},
 	}
 }
 
-// redisNetworkDialer keeps the pre-upgrade TCP liveness interval explicit and testable.
-func redisNetworkDialer(options *redis.Options) *net.Dialer {
-	return &net.Dialer{
-		Timeout:   options.DialTimeout,
-		KeepAlive: redisKeepAlive,
+// command never replays a publish after an ambiguous response.
+func (d *Driver) command(ctx context.Context, cmd string, args ...any) error {
+	// Closing an injected pool would interrupt other users. Cancel only this driver's operations.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := context.AfterFunc(d.lifetime, cancel)
+	defer stop()
+	if err := d.lifetime.Err(); err != nil {
+		return err
 	}
+	c, err := d.client.GetContext(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	_, err = redis.DoContext(c, ctx, cmd, args...)
+	return err
 }
 
 // Driver reports the active backend kind.
@@ -125,7 +134,7 @@ func (d *Driver) Driver() eventscore.Driver {
 //	// true
 func (d *Driver) Ready(ctx context.Context) error {
 	ctx = normalizeContext(ctx)
-	return d.client.Ping(ctx).Err()
+	return d.command(ctx, "PING")
 }
 
 // Publish publishes a topic payload via Redis pub/sub.
@@ -144,7 +153,7 @@ func (d *Driver) Publish(ctx context.Context, msg eventscore.Message) error {
 	if err != nil {
 		return err
 	}
-	return d.client.Publish(ctx, msg.Topic, payload).Err()
+	return d.command(ctx, "PUBLISH", msg.Topic, payload)
 }
 
 // Subscribe subscribes to a Redis pub/sub channel.
@@ -168,33 +177,90 @@ func (d *Driver) Subscribe(ctx context.Context, topic string, handler eventscore
 	if handler == nil {
 		return nil, errors.New("redisevents: handler is required")
 	}
-	pubsub := d.client.Subscribe(ctx, topic)
-	if _, err := pubsub.Receive(ctx); err != nil {
-		_ = pubsub.Close()
+	if err := d.lifetime.Err(); err != nil {
 		return nil, err
 	}
-	ch := pubsub.Channel()
 	workerCtx, cancel := context.WithCancel(ctx)
+	unlink := context.AfterFunc(d.lifetime, cancel)
+	sub, err := d.listen(workerCtx, topic)
+	if err != nil {
+		unlink()
+		cancel()
+		return nil, err
+	}
 	go func() {
+		defer unlink()
 		defer cancel()
+		delay := redisMinRetryBackoff
 		for {
-			select {
-			case <-workerCtx.Done():
-				return
-			case msg, ok := <-ch:
-				if !ok {
+			d.consume(workerCtx, sub, handler)
+			for {
+				select {
+				case <-workerCtx.Done():
 					return
+				case <-time.After(delay):
 				}
-				message, err := decodeMessage([]byte(msg.Payload), d.enableHeaders)
-				if err != nil {
-					continue
+				sub, err = d.listen(workerCtx, topic)
+				if err == nil {
+					delay = redisMinRetryBackoff
+					break
 				}
-				message.Topic = msg.Channel
-				_ = handler(workerCtx, message)
+				delay = min(delay*2, redisMaxRetryBackoff)
 			}
 		}
 	}()
-	return &subscription{pubsub: pubsub, cancel: cancel}, nil
+	return &subscription{cancel: cancel}, nil
+}
+
+// listen waits for the subscription acknowledgement before the caller can publish.
+func (d *Driver) listen(ctx context.Context, topic string) (*redis.PubSubConn, error) {
+	var c redis.Conn
+	var err error
+	if d.client.DialContext != nil {
+		c, err = d.client.DialContext(ctx)
+	} else {
+		c, err = d.client.Dial()
+	}
+	if err != nil {
+		return nil, err
+	}
+	sub := &redis.PubSubConn{Conn: c}
+	ack, cancel := context.WithTimeout(ctx, redisReadTimeout)
+	defer cancel()
+	if err = sub.Subscribe(topic); err == nil {
+		switch reply := sub.ReceiveContext(ack).(type) {
+		case redis.Subscription:
+			return sub, nil
+		case error:
+			err = reply
+		default:
+			err = errors.New("redisevents: missing subscription acknowledgement")
+		}
+	}
+	_ = c.Close()
+	return nil, err
+}
+
+// consume overrides the command read timeout so quiet channels do not repeatedly reconnect.
+func (d *Driver) consume(ctx context.Context, sub *redis.PubSubConn, handler eventscore.MessageHandler) {
+	stop := context.AfterFunc(ctx, func() { _ = sub.Close() })
+	defer func() {
+		if stop() {
+			_ = sub.Close()
+		}
+	}()
+	for ctx.Err() == nil {
+		switch msg := sub.ReceiveWithTimeout(0).(type) {
+		case error:
+			return
+		case redis.Message:
+			message, err := decodeMessage(msg.Data, d.enableHeaders)
+			if err == nil && ctx.Err() == nil {
+				message.Topic = msg.Channel
+				_ = handler(ctx, message)
+			}
+		}
+	}
 }
 
 // normalizeContext keeps direct driver calls consistent with the root bus facade.
@@ -213,21 +279,14 @@ func normalizeContext(ctx context.Context) context.Context {
 //	driver, _ := redisevents.New(redisevents.Config{Addr: "127.0.0.1:6379"})
 //	_ = driver.Close()
 func (d *Driver) Close() error {
-	return d.client.Close()
+	d.stop()
+	if d.owned {
+		return d.client.Close()
+	}
+	return nil
 }
 
-type subscription struct {
-	pubsub *redis.PubSub
-	cancel context.CancelFunc
-	once   sync.Once
-	err    error
-}
+type subscription struct{ cancel context.CancelFunc }
 
-// Close cancels delivery once and keeps the first teardown result for repeated calls.
-func (s *subscription) Close() error {
-	s.once.Do(func() {
-		s.cancel()
-		s.err = s.pubsub.Close()
-	})
-	return s.err
-}
+// Close allows handlers to stop their own subscription without waiting on themselves.
+func (s *subscription) Close() error { s.cancel(); return nil }
