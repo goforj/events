@@ -8,5 +8,5 @@ github.com/yuin/gopher-lua v1.1.1 h1:kYKnWBjvbNP4XLT3+bPEwAXJx262OhaHDWDVOPjL46M
 github.com/yuin/gopher-lua v1.1.1/go.mod h1:GBR0iDaNXjAgGg9zfCvksxSRnQx76gclCIb7kdAd1Pw=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
 go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
-goforj.dev/events/eventscore v0.5.0 h1:kKBj+wuZDYu3HWHf2dTCIY82pQZ47cqSe21rTNoQzgo=
-goforj.dev/events/eventscore v0.5.0/go.mod h1:HsE6xbCbhNaBNofPvHY2Kom0jzINH3duPWCg/UjrQ24=
+goforj.dev/events/eventscore v0.5.1 h1:Cupp3mkvNqzmeShTs7O36hOHC4KS0J1+GG8HFBA9ynI=
+goforj.dev/events/eventscore v0.5.1/go.mod h1:HsE6xbCbhNaBNofPvHY2Kom0jzINH3duPWCg/UjrQ24=
