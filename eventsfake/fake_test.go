@@ -25,3 +25,23 @@ func TestFakeReset(t *testing.T) {
 	fake.Reset()
 	fake.AssertNothingPublished(t)
 }
+
+// TestRecordedData verifies that assertion helpers observe the same independent history as the root fake.
+func TestRecordedData(t *testing.T) {
+	type Invoice struct{ Items []string }
+	fake := New()
+	invoice := Invoice{Items: []string{"book"}}
+	if err := fake.Bus().Publish(t.Context(), invoice); err != nil {
+		t.Fatal(err)
+	}
+	invoice.Items[0] = "pen"
+	fake.AssertCount(t, 1)
+	got := fake.Records()[0].Event.(Invoice)
+	if got.Items[0] != "book" {
+		t.Fatal("publisher changed a record")
+	}
+	got.Items[0] = "eraser"
+	if fake.Records()[0].Event.(Invoice).Items[0] != "book" {
+		t.Fatal("reader changed a record")
+	}
+}

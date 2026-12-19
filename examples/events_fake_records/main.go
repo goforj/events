@@ -10,15 +10,22 @@ import (
 
 // main keeps this generated example compile-checked.
 func main() {
-	// Records returns a copy of recorded publishes.
+	// Records returns publish attempts in order, including failures.
+	// Each read copies exported event data, including pointers, slices and map values.
+	// Map keys, private fields and opaque handles retain their original identity.
 
-	// Example: inspect recorded publishes
-	type UserCreated struct {
-		ID string `json:"id"`
+	// Example: inspect a snapshot after reusing the input
+	type Invoice struct {
+		Items []string
 	}
 
 	fake := events.NewFake()
-	_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
-	fmt.Println(len(fake.Records()))
-	// 1
+	invoice := Invoice{Items: []string{"book"}}
+	if err := fake.Bus().Publish(context.Background(), invoice); err != nil {
+		panic(err)
+	}
+	invoice.Items[0] = "pen"
+	recorded := fake.Records()[0].Event.(Invoice)
+	fmt.Println(recorded.Items[0])
+	// book
 }
