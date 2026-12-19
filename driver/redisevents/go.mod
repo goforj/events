@@ -1,9 +1,9 @@
 module goforj.dev/events/driver/redisevents
 
-go 1.24.0
+go 1.26.0
 
 require (
-	github.com/alicebob/miniredis/v2 v2.40.0
+	github.com/alicebob/miniredis/v2 v2.41.0
 	goforj.dev/events/eventscore v0.5.1
 )
 

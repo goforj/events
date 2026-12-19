@@ -1,5 +1,5 @@
 module goforj.dev/events
 
-go 1.24.0
+go 1.26.0
 
 require goforj.dev/events/eventscore v0.5.1
