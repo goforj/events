@@ -64,19 +64,26 @@ func (f *Fake) Bus() API {
 	return f.bus
 }
 
-// Records returns a copy of recorded publishes.
+// Records returns publish attempts in order, including failures.
+// Each read copies exported event data, including pointers, slices and map values.
+// Map keys, private fields and opaque handles retain their original identity.
 // @group Testing
 //
-// Example: inspect recorded publishes
+// Example: inspect a snapshot after reusing the input
 //
-//	type UserCreated struct {
-//		ID string `json:"id"`
+//	type Invoice struct {
+//		Items []string
 //	}
 //
 //	fake := events.NewFake()
-//	_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
-//	fmt.Println(len(fake.Records()))
-//	// 1
+//	invoice := Invoice{Items: []string{"book"}}
+//	if err := fake.Bus().Publish(context.Background(), invoice); err != nil {
+//		panic(err)
+//	}
+//	invoice.Items[0] = "pen"
+//	recorded := fake.Records()[0].Event.(Invoice)
+//	fmt.Println(recorded.Items[0])
+//	// book
 func (f *Fake) Records() []Record {
 	return f.bus.Records()
 }
@@ -113,7 +120,9 @@ func (f *Fake) Reset() {
 //	fmt.Println(fake.Count())
 //	// 1
 func (f *Fake) Count() int {
-	return len(f.bus.Records())
+	f.bus.mu.Lock()
+	defer f.bus.mu.Unlock()
+	return len(f.bus.records)
 }
 
 type fakeBus struct {
@@ -135,8 +144,9 @@ func (b *fakeBus) Ready(ctx context.Context) error {
 
 // Publish records the attempt before delegation so failed publishes remain observable in tests.
 func (b *fakeBus) Publish(ctx context.Context, event any) error {
+	record := Record{Event: snapshotEvent(event)}
 	b.mu.Lock()
-	b.records = append(b.records, Record{Event: event})
+	b.records = append(b.records, record)
 	b.mu.Unlock()
 	return b.inner.Publish(ctx, event)
 }
@@ -149,9 +159,13 @@ func (b *fakeBus) Subscribe(ctx context.Context, handler any) (Subscription, err
 // Records returns a snapshot so callers cannot mutate concurrent fake state.
 func (b *fakeBus) Records() []Record {
 	b.mu.Lock()
-	defer b.mu.Unlock()
-	out := make([]Record, len(b.records))
-	copy(out, b.records)
+	records := b.records
+	b.mu.Unlock()
+	// Publish only appends and Reset drops the slice, so existing elements stay immutable.
+	out := make([]Record, len(records))
+	for i, record := range records {
+		out[i].Event = snapshotEvent(record.Event)
+	}
 	return out
 }
 

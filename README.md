@@ -17,8 +17,8 @@
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/events"><img src="https://codecov.io/gh/goforj/events/graph/badge.svg?token=07N6F71OXM" alt="Codecov"></a>
 <!-- test-count:embed:start -->
-  <img src="https://img.shields.io/badge/unit_tests-37-brightgreen" alt="Unit tests (executed count)">
-  <img src="https://img.shields.io/badge/integration_tests-98-blue" alt="Integration tests (executed count)">
+  <img src="https://img.shields.io/badge/unit_tests-55-brightgreen" alt="Unit tests (executed count)">
+  <img src="https://img.shields.io/badge/integration_tests-122-blue" alt="Integration tests (executed count)">
 <!-- test-count:embed:end -->
 
 </p>
@@ -637,17 +637,24 @@ fmt.Println(fake.Count())
 
 ### <a id="fake-records"></a>Fake.Records
 
-Records returns a copy of recorded publishes.
+Records returns publish attempts in order, including failures.
+Each read copies exported event data, including pointers, slices and map values.
+Map keys, private fields and opaque handles retain their original identity.
 
 ```go
-type UserCreated struct {
-	ID string `json:"id"`
+type Invoice struct {
+	Items []string
 }
 
 fake := events.NewFake()
-_ = fake.Bus().Publish(context.Background(), UserCreated{ID: "123"})
-fmt.Println(len(fake.Records()))
-// 1
+invoice := Invoice{Items: []string{"book"}}
+if err := fake.Bus().Publish(context.Background(), invoice); err != nil {
+	panic(err)
+}
+invoice.Items[0] = "pen"
+recorded := fake.Records()[0].Event.(Invoice)
+fmt.Println(recorded.Items[0])
+// book
 ```
 
 ### <a id="fake-reset"></a>Fake.Reset
