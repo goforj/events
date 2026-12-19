@@ -357,3 +357,63 @@ func TestCloseCancelsPublisher(t *testing.T) {
 		t.Fatalf("publish after close: %v", err)
 	}
 }
+
+// TestEmptyPublishContextsUseLifetime checks that Close can still interrupt a blocked pool dial.
+func TestEmptyPublishContextsUseLifetime(t *testing.T) {
+	for _, ctx := range []context.Context{context.Background(), context.TODO(), nil} {
+		started := make(chan context.Context, 1)
+		pool := &redis.Pool{DialContext: func(dial context.Context) (redis.Conn, error) {
+			started <- dial
+			<-dial.Done()
+			return nil, dial.Err()
+		}}
+		t.Cleanup(func() { _ = pool.Close() })
+		d, err := New(Config{Client: pool})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = d.Close() })
+		done := make(chan error, 1)
+		go func() { done <- d.Publish(ctx, eventscore.Message{Topic: "orders"}) }()
+		select {
+		case dial := <-started:
+			if dial != d.lifetime {
+				t.Fatal("empty caller context created a per-command lifetime")
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("dial never started")
+		}
+		if err := d.Close(); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case err := <-done:
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("publish returned %v", err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("Close did not cancel the dial")
+		}
+	}
+}
+
+// TestPublishContextValues protects custom pool dialers even when the caller has no deadline.
+func TestPublishContextValues(t *testing.T) {
+	type key struct{}
+	sentinel := errors.New("dial stopped")
+	pool := &redis.Pool{DialContext: func(ctx context.Context) (redis.Conn, error) {
+		if ctx.Value(key{}) != "caller" {
+			t.Fatal("lost context value")
+		}
+		return nil, sentinel
+	}}
+	defer pool.Close()
+	d, err := New(Config{Client: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	if err := d.Ready(context.WithValue(context.Background(), key{}, "caller")); !errors.Is(err, sentinel) {
+		t.Fatalf("Ready returned %v", err)
+	}
+}
