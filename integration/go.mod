@@ -6,15 +6,15 @@ require (
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/gcloud v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/kafka v0.45.0
-	goforj.dev/events v0.5.0
-	goforj.dev/events/driver/gcppubsubevents v0.5.0
-	goforj.dev/events/driver/kafkaevents v0.5.0
-	goforj.dev/events/driver/natsevents v0.5.0
-	goforj.dev/events/driver/natsjetstreamevents v0.5.0
-	goforj.dev/events/driver/redisevents v0.5.0
-	goforj.dev/events/driver/snsevents v0.5.0
-	goforj.dev/events/eventscore v0.5.0
-	goforj.dev/events/eventstest v0.5.0
+	goforj.dev/events v0.5.1
+	goforj.dev/events/driver/gcppubsubevents v0.5.1
+	goforj.dev/events/driver/kafkaevents v0.5.1
+	goforj.dev/events/driver/natsevents v0.5.1
+	goforj.dev/events/driver/natsjetstreamevents v0.5.1
+	goforj.dev/events/driver/redisevents v0.5.1
+	goforj.dev/events/driver/snsevents v0.5.1
+	goforj.dev/events/eventscore v0.5.1
+	goforj.dev/events/eventstest v0.5.1
 )
 
 require (

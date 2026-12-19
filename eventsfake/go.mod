@@ -3,7 +3,7 @@ module goforj.dev/events/eventsfake
 go 1.24.0
 
 require (
-	goforj.dev/events v0.5.0
-	goforj.dev/events/eventscore v0.5.0
-	goforj.dev/events/eventstest v0.5.0
+	goforj.dev/events v0.5.1
+	goforj.dev/events/eventscore v0.5.1
+	goforj.dev/events/eventstest v0.5.1
 )
