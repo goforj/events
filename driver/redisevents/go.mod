@@ -4,7 +4,7 @@ go 1.24.0
 
 require (
 	github.com/alicebob/miniredis/v2 v2.41.0
-	goforj.dev/events/eventscore v0.5.1
+	goforj.dev/events/eventscore v0.5.2
 )
 
 require github.com/stretchr/testify v1.12.1 // indirect

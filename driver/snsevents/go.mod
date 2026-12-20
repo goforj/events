@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.11
 	github.com/aws/aws-sdk-go-v2/service/sns v1.49.1
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.54.1
-	goforj.dev/events/eventscore v0.5.1
+	goforj.dev/events/eventscore v0.5.2
 )
 
 require (
