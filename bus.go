@@ -38,7 +38,8 @@ type transportTopic struct {
 }
 
 // transportGeneration gives each transport subscription a stable identity.
-type transportGeneration struct{}
+// Distinct zero-sized allocations may compare equal while an old callback is still live.
+type transportGeneration struct{ _ byte }
 
 // transportSetup lets concurrent subscribers share one transport handshake.
 type transportSetup struct {

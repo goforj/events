@@ -426,3 +426,43 @@ func waitForCondition(t *testing.T, condition func() bool, operation string) {
 	}
 	t.Fatalf("timed out waiting for %s", operation)
 }
+
+// TestRetiringTransportCallbackIgnored checks delivery while the old subscription drains.
+func TestRetiringTransportCallbackIgnored(t *testing.T) {
+	ctx := t.Context()
+	transport := &lifecycleTransport{}
+	bus, err := New(Config{Transport: transport})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := bus.Subscribe(ctx, func(userCreated) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Keep the old callback registered until the replacement is active.
+	old := transport.subscriptions[0]
+	old.inflight.Add(1)
+	closed := make(chan error, 1)
+	go func() { closed <- first.Close() }()
+	defer func() {
+		old.inflight.Done()
+		if err := <-closed; err != nil {
+			t.Error(err)
+		}
+	}()
+	waitForSignal(t, old.closeStarted, "first subscription close")
+
+	calls := 0
+	second, err := bus.Subscribe(ctx, func(userCreated) { calls++ })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer second.Close()
+	if err := bus.Publish(ctx, userCreated{}); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Fatalf("replacement handler called %d times for one publish, want 1", calls)
+	}
+}
