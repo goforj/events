@@ -1,6 +1,6 @@
 module goforj.dev/events/eventstest
 
-go 1.24.0
+go 1.27.0
 
 require goforj.dev/events v0.5.3
 
